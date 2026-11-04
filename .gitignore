@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# 数据与权重（体积大，不入库；锚定仓库根目录，避免误伤 official/*/data 与 src/data）
+/data/
+/checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+
+# 训练日志
+/runs/
+*.log
+events.out.tfevents.*
+
+# IDE
+.idea/
+.vscode/
+
+# pytest / 缓存
+.pytest_cache/
+.cache/

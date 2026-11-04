@@ -1,0 +1,32 @@
+# EfficientViM 复现项目依赖（方案 B：完整实验依赖）
+# 平台：macOS 14.6.1 / Apple Silicon (arm64) / 无 CUDA / Python 3.11.18 / 训练设备 PyTorch MPS
+# PyPI 的 macOS arm64 torch 轮子为 CPU+MPS 构建，不含 CUDA/NCCL 组件。
+#
+# 版本决策记录（详见 docs/environment.md 与 docs/dependency-audit.md）：
+# - torch==2.8.0：torch 2.15.0 的 MPS 后端在本机 macOS 14.6.1 上对"转置非连续 3D bmm"
+#   （HSMSSD 的 x @ AB.transpose(-2,-1) 模式）触发原生崩溃，故降级到对 macOS 14
+#   支持成熟的 2.8.0；MPS 全部探针与模型前向反向已验证通过。
+# - timm==0.5.4：官方 requirements 的 pin。注意官方模型代码顶层 import 的 timm.layers
+#   需 timm>=0.6.13，与该 pin 自相矛盾（官方清单陈旧）；本项目决策保持 0.5.4，
+#   在 src/models 中将 import 适配为 timm.models.layers（仅 2 行）。
+# - numpy==1.25.0：官方 pin，支持 Python 3.9-3.11。
+
+# 框架（CPU + MPS）
+torch==2.8.0
+torchvision==0.23.0
+
+# 与官方一致的 pin
+numpy==1.25.0
+timm==0.5.4
+
+# 官方代码实际需要（官方 requirements 遗漏 PyYAML；fvcore 为模型文件顶层依赖）
+fvcore==0.1.5.post20221221
+PyYAML==6.0.3
+yacs==0.1.8
+termcolor==3.3.0
+
+# 训练监控（torch.utils.tensorboard 需要）
+tensorboard==2.21.0
+
+# 测试
+pytest==9.2.0
