@@ -151,7 +151,34 @@ $ python -m pytest -q
 
 单元测试不下载真实数据（用同规模假数据集，50000/10000 校验仍然有效）；
 真实数据端到端验证见 `scripts/verify_data_pipeline.py`（下载 160MB 后检查
-划分、每类验证数=50、三种 loader 首批形状，结果记录于本文件末尾"验证记录"）。
+划分、每类验证数=50、三种 loader 首批形状）。
+
+### 6.1 真实数据验证记录（2026-11-09，本机 Windows CPU 环境）
+
+`python scripts/verify_data_pipeline.py`（真实 CIFAR-100，md5 校验通过）全部通过：
+
+```
+[2] 划分摘要: n_train=45000 / n_val=5000 / n_test=10000, split_seed=42, val_ratio=0.1
+[3] 分层验证集: 每类 50 样本，共 5000；训练/验证索引无交集: True
+[4] train: x=(128,3,32,32) float32 y∈[0,99]   shuffle=Random   -> OK
+    val  : x=(128,3,32,32) float32 y∈[0,98]   shuffle=Sequential -> OK
+    test : x=(128,3,32,32) float32 y∈[0,97]   shuffle=Sequential -> OK
+[5] 类别数: 100，类别名: ['apple','aquarium_fish','baby','bear','beaver'] ...
+```
+
+三模块整合冒烟（真实数据 + 基线模型 + evaluate_model，不训练）：
+
+| 模型 | 参数量 | train batch(64) 前向+反向 | 备注 |
+|---|---|---|---|
+| resnet18 | 11.23M | OK（loss=4.99，随机初始化≈ln100） | |
+| mobilenet_v3_small | 1.62M | OK（loss=4.61） | |
+
+`evaluate_model`（随机初始化 ResNet-18，验证集前 512 样本）：top1=0.0039（≈1% 随机水平，
+方向正确）、macro=0.0101、confusion_matrix=(100,100)、error_cases 按置信度排序返回、
+keep_predictions 输出 probs=(512,100) —— 接口衔接正常。
+
+> 国内网络直连官方源过慢时，可用 `scripts/download_cifar100_mirror.py` 先取镜像
+> tarball（md5 校验后 torchvision 自动复用，不再走官方下载）。
 
 ---
 
@@ -167,6 +194,7 @@ experiments/templates/results_seeds_template.csv  新增：三种子结果汇总
 experiments/splits/cifar100_split_seed42_val10.json  新增：官方数据生成的划分索引（锁定划分）
 pytest.ini                                  新增：pytest 配置（禁缓存、testpaths）
 scripts/verify_data_pipeline.py             新增：真实数据管道端到端验证脚本
+scripts/download_cifar100_mirror.py         新增：CIFAR-100 国内镜像下载工具（可选）
 src/__init__.py                             新增：包声明
 src/data/__init__.py                        新增：数据模块导出
 src/data/cifar100.py                        新增：数据模块主体（划分/变换/三种 DataLoader）

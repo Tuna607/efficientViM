@@ -24,6 +24,12 @@ from src.data import CIFAR100DataModule  # noqa: E402
 
 
 def main() -> int:
+    # Windows GBK 控制台兼容：print 非 ASCII 字符时不抛 UnicodeEncodeError
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except AttributeError:
+        pass
+
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--img-size", type=int, default=32, help="输入分辨率（全组未拍板，仅验证用）")
     ap.add_argument("--batch-size", type=int, default=128)
