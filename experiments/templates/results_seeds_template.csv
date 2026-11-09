@@ -1,0 +1,10 @@
+experiment_id,model,seed,val_top1,test_top1,test_top5,macro_acc,epochs,params_M,flops_M,train_time_min,peak_mem_MB,device,commit,notes
+P1_EfficientViM_baseline_resnet18_seed42,resnet18,42,,,,,,150,,,,auto,,
+P1_EfficientViM_baseline_resnet18_seed2024,resnet18,2024,,,,,,150,,,,auto,,
+P1_EfficientViM_baseline_resnet18_seed2025,resnet18,2025,,,,,,150,,,,auto,,
+P1_EfficientViM_baseline_mobilenetv3_seed42,mobilenet_v3_small,42,,,,,,150,,,,auto,,
+P1_EfficientViM_baseline_mobilenetv3_seed2024,mobilenet_v3_small,2024,,,,,,150,,,,auto,,
+P1_EfficientViM_baseline_mobilenetv3_seed2025,mobilenet_v3_small,2025,,,,,,150,,,,auto,,
+P1_EfficientViM_main_seed42,efficientvim_m1,42,,,,,,150,,,,auto,,
+P1_EfficientViM_main_seed2024,efficientvim_m1,2024,,,,,,150,,,,auto,,
+P1_EfficientViM_main_seed2025,efficientvim_m1,2025,,,,,,150,,,,auto,,

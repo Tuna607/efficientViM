@@ -1,0 +1,55 @@
+# =============================================================================
+# 统一实验配置模板 v1（三种模型共用：resnet18 / mobilenet_v3_small / efficientvim）
+#
+# 使用规则（指导书 §9.3 / §"每次实验必须记录"）：
+# 1. 每个实验复制本文件为 configs/exp/<实验编号>.yaml，逐项填写，不留空。
+# 2. 主表里每个结果都必须能指向唯一的配置文件 + git commit + 运行命令。
+# 3. 标注 ⚠️ 的字段是"全组待确认"项：在组内拍板前，任何人不得私下改值跑正式实验。
+# =============================================================================
+
+experiment:
+  id: "P1_EfficientViM_baseline_resnet18_seed42"   # 命名: P1_EfficientViM_<实验>_seed<种子>
+  question: ""          # 研究问题（一句话，可检验）
+  change: "无"          # 相对基线的唯一改动（无则填"无"）
+  status: "planned"     # planned | running | done | failed
+  notes: ""             # 异常与失败说明（有则必填）
+
+model:
+  name: "resnet18"      # resnet18 | mobilenet_v3_small | efficientvim_m1（待队友模块）
+  num_classes: 100
+  pretrained: false     # 课程复现默认 false；对比实验才开（需记录权重来源）
+
+data:                     # 与 src/data 模块接口一一对应
+  dataset: "CIFAR-100"
+  data_root: "./data"
+  split_dir: "./experiments/splits"
+  img_size: 32            # ⚠️ 全组待确认（32 原生 / 64 待拍板），拍板前不得私下改
+  val_ratio: 0.10         # ⚠️ 已按指导书约定（训练集划 10% 验证），拍板前不得私下改
+  split_seed: 42          # ⚠️ 划分种子已固定并保存索引（experiments/splits/）
+  batch_size: 128         # ⚠️ 待与训练框架统一（小显存机器可临时调小并记录）
+  num_workers: 0          # Windows 开发默认 0；Mac MPS 训练可调 2-4 并记录
+  train_aug: ["random_crop", "horizontal_flip"]   # v1 默认；mixup/cutmix 待全组确认
+  mean: [0.5071, 0.4867, 0.4408]                  # CIFAR-100 官方训练集统计
+  std:  [0.2675, 0.2565, 0.2761]
+
+optimizer:
+  name: "adamw"           # adamw | sgd（三种模型必须统一，见 training.budget 说明）
+  lr: 0.001               # ⚠️ 待全组统一调参预算后填死
+  weight_decay: 0.05
+  betas: [0.9, 0.999]
+
+training:
+  epochs: 150             # ⚠️ 指导书范围 100-150，全组统一后填死
+  warmup_epochs: 5        # ⚠️ 待确认
+  label_smoothing: 0.0    # 待确认（0 为不启用）
+  seeds: [42, 2024, 2025] # 主表至少 3 个随机种子（指导书最低完成线）
+  device: "auto"          # auto | cpu | cuda | mps
+  amp: false              # 默认 fp32（可复现性优先）；开 AMP 必须写入记录
+  resume: ""              # 断点恢复路径（空 = 不恢复）
+
+recording:                # 每次实验必须记录（指导书要求，逐项填）
+  git_commit: ""          # 运行时的 git commit（主表必须可追溯）
+  command: ""             # 完整运行命令
+  config_path: ""         # 本配置文件路径
+  outputs:                # 结果文件清单：训练曲线/权重/预测/指标/时长/显存峰值
+    - ""
