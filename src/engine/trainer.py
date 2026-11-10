@@ -1,0 +1,275 @@
+"""单设备训练/验证循环（阶段 3：单 epoch；阶段 4：fit + CSV 日志 + 最佳 checkpoint）。
+
+职责边界（本阶段刻意不做，留待后续阶段）：
+- 断点恢复（resume）、早停、梯度裁剪、EMA、多随机种子、正式实验
+- 数据集逻辑：训练/验证函数只消费调用方传入的 DataLoader（可迭代对象，
+  每项为 (images, targets) 张量对），不绑定 CIFAR-100、不依赖 src/data
+
+约定：
+- train_one_epoch 以 train() 模式运行整个 epoch，结束时模型保持 train 模式；
+- validate_one_epoch 以 eval() 模式运行整个 epoch（no_grad，BN 用 running
+  统计、不更新参数与 running 统计），结束时模型保持 eval 模式；
+- criterion 为 callable(logits, targets) -> 标量损失（硬标签，如
+  nn.CrossEntropyLoss）；软目标准则（Mixup）与 Top-1 统计不兼容，暂不支持；
+- fit 的调度器约定：每个 epoch 在验证完成后 step()；ReduceLROnPlateau
+  传入该 epoch 的 val_loss（其 step(metrics) 签名要求），其余调度器无参调用；
+- fit 记录的 learning_rate 为**该 epoch 训练实际使用**的学习率
+  （即本轮验证后调度器更新之前，param_groups[0] 的取值）；
+- fit 的 log_path（可选，阶段 4.3）：路径由调用方指定，每个 epoch 结束后向
+  CSV **追加**一行（表头仅在文件不存在/为空时写入一次，字段固定为
+  CSV_FIELDS，不重写整份文件）；写入失败抛出带 epoch 与路径的 RuntimeError
+  并终止训练；train_time / val_time 用 perf_counter 计时（秒）；
+- fit 的 best_ckpt_path（可选，阶段 4.4）：以 **val_loss 最低**为唯一标准，
+  每个 epoch 验证后若刷新最佳（严格更低，并列保留更早者）则保存
+  {model_state_dict（参数+缓冲区，张量转 CPU）, epoch, best_val_loss}；
+  未刷新不写文件；先写临时文件再 os.replace 原子替换（降低写入中断损坏
+  风险）；父目录不存在自动创建；torch.load 默认 weights_only=True 可直接
+  加载。**不含 optimizer/scheduler/RNG 状态，非断点续训快照**；写入失败
+  抛出带 epoch 与路径的 RuntimeError（保留原始异常链）并终止训练；
+- 无设备假设：仅用 tensor.to(device) 搬运，CPU / MPS 均可；
+- 已知约束（docs/model-design.md §6）：train 模式下 BatchNorm 在空间 1x1
+  处 batch=1 会抛异常，训练时请保证 batch >= 2；小批量存在 BN γ 预热
+  失稳风险，边界由批量大小主导（见 tests/test_fit.py 稳定性测试节）。
+"""
+
+import csv
+import os
+import tempfile
+import time
+from pathlib import Path
+from typing import Callable, Iterable, Optional, Union
+
+import torch
+
+__all__ = ["train_one_epoch", "validate_one_epoch", "fit"]
+
+# CSV 日志固定字段（表头稳定性承诺：新增字段只会在文件末尾追加新列的场景下
+# 由调用方自行处理，本引擎写入的表头永远与此一致）
+CSV_FIELDS = ("epoch", "train_loss", "train_top1", "val_loss", "val_top1",
+              "learning_rate", "train_time", "val_time")
+
+
+def _check_loader(loader: Iterable) -> None:
+    if len(loader) == 0:
+        raise ValueError("loader 为空（0 个 batch），无法统计 epoch 指标")
+
+
+def train_one_epoch(
+    model: torch.nn.Module,
+    loader: Iterable,
+    criterion: Callable,
+    optimizer: torch.optim.Optimizer,
+    device,
+) -> dict:
+    """单 epoch 训练：前向 -> 损失 -> 反向 -> 优化器更新。
+
+    返回 {"loss": 样本加权平均损失, "top1": Top-1 正确率(0~1),
+    "samples": 样本数, "batches": 批数}。
+    """
+    model.train()
+    _check_loader(loader)
+
+    total_loss = 0.0
+    correct = 0
+    total_samples = 0
+    for images, targets in loader:
+        images = images.to(device)
+        targets = targets.to(device)
+
+        optimizer.zero_grad()
+        logits = model(images)
+        loss = criterion(logits, targets)
+        loss.backward()
+        optimizer.step()
+
+        batch_size = targets.size(0)
+        total_loss += loss.item() * batch_size
+        correct += (logits.argmax(dim=1) == targets).sum().item()
+        total_samples += batch_size
+
+    return {
+        "loss": total_loss / total_samples,
+        "top1": correct / total_samples,
+        "samples": total_samples,
+        "batches": len(loader),
+    }
+
+
+@torch.no_grad()
+def validate_one_epoch(
+    model: torch.nn.Module,
+    loader: Iterable,
+    criterion: Callable,
+    device,
+) -> dict:
+    """单 epoch 验证：eval + no_grad 下统计损失与 Top-1 accuracy。
+
+    返回 {"loss": 样本加权平均损失, "top1": Top-1 正确率(0~1),
+    "samples": 样本数, "batches": 批数}。
+    """
+    model.eval()
+    _check_loader(loader)
+
+    total_loss = 0.0
+    correct = 0
+    total_samples = 0
+    for images, targets in loader:
+        images = images.to(device)
+        targets = targets.to(device)
+
+        logits = model(images)
+        loss = criterion(logits, targets)
+
+        batch_size = targets.size(0)
+        total_loss += loss.item() * batch_size
+        correct += (logits.argmax(dim=1) == targets).sum().item()
+        total_samples += batch_size
+
+    return {
+        "loss": total_loss / total_samples,
+        "top1": correct / total_samples,
+        "samples": total_samples,
+        "batches": len(loader),
+    }
+
+
+def fit(
+    model: torch.nn.Module,
+    loader_train: Iterable,
+    loader_val: Iterable,
+    criterion: Callable,
+    optimizer: torch.optim.Optimizer,
+    device,
+    epochs: int,
+    scheduler: Optional[object] = None,
+    log_path: Optional[Union[str, Path]] = None,
+    best_ckpt_path: Optional[Union[str, Path]] = None,
+) -> list:
+    """多 epoch 训练入口：逐 epoch 调用 train_one_epoch + validate_one_epoch。
+
+    每个 epoch：
+    1. 记录当前学习率（本轮训练实际使用值）；
+    2. train_one_epoch(...)（perf_counter 计时 → train_time）；
+    3. validate_one_epoch(...)（独立计时 → val_time）；
+    4. 若提供 best_ckpt_path：本轮 val_loss 严格低于历史最佳时保存最佳模型；
+    5. 若提供 scheduler：验证完成后 step() —— ReduceLROnPlateau 传入该轮
+       val_loss，其余调度器（StepLR/CosineAnnealingLR 等）无参调用；
+    6. 若提供 log_path：向该 CSV 文件追加一行本 epoch 记录。
+
+    log_path 约定（路径完全由调用方指定，引擎不写死任何位置）：
+    - 文件不存在或为空时先写入表头（CSV_FIELDS，字段顺序固定），随后每
+      epoch 追加一行——多次调用 fit 可续写同一文件，不会重写整份文件；
+    - 写入失败（父目录不存在、权限不足等 OSError）时抛出 RuntimeError，
+      错误信息含 epoch 与路径，训练终止（已写完的行保留在文件中）。
+
+    best_ckpt_path 约定（路径完全由调用方指定，支持 str 与 pathlib.Path）：
+    - 判定标准固定为 val_loss 最低；第一次验证完成即创建文件，此后仅在该
+      epoch 的 val_loss **严格低于**历史最佳时才重写（并列不覆盖）；
+    - 保存内容：{"model_state_dict": 参数+缓冲区（张量统一转 CPU）,
+      "epoch": 最佳 epoch, "best_val_loss": 对应验证损失}；
+      torch.load(path)（torch 2.8 默认 weights_only=True）可直接加载；
+    - 临时文件 + os.replace 原子替换，写入中断不会损坏已有 checkpoint；
+      父目录不存在自动创建（mkdir parents=True, exist_ok=True）；
+    - 写入失败时抛出 RuntimeError（信息含 epoch 与路径，保留原始异常链），
+      训练终止。**不保存 optimizer/scheduler/RNG 状态，非断点续训快照**。
+
+    返回 history：list[dict]，每项含 epoch(1 起)、train_loss、train_top1、
+    val_loss、val_top1、learning_rate、train_time、val_time（后两者单位秒，
+    仅计训练/验证循环本身，不含调度与日志写入）。
+    """
+    if epochs <= 0:
+        raise ValueError(f"epochs 必须为正整数，得到 {epochs}")
+
+    history = []
+    best_val_loss = float("inf")
+    for epoch in range(1, epochs + 1):
+        lr_used = optimizer.param_groups[0]["lr"]
+
+        t0 = time.perf_counter()
+        train_stats = train_one_epoch(model, loader_train, criterion, optimizer, device)
+        train_time = time.perf_counter() - t0
+
+        t0 = time.perf_counter()
+        val_stats = validate_one_epoch(model, loader_val, criterion, device)
+        val_time = time.perf_counter() - t0
+
+        # 最佳模型判定：严格更低才刷新（并列时保留更早的最佳，不重写文件）
+        if val_stats["loss"] < best_val_loss:
+            best_val_loss = val_stats["loss"]
+            if best_ckpt_path is not None:
+                _save_best_checkpoint(best_ckpt_path, model, epoch, best_val_loss)
+
+        if scheduler is not None:
+            if isinstance(scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau):
+                scheduler.step(val_stats["loss"])
+            else:
+                scheduler.step()
+
+        record = {
+            "epoch": epoch,
+            "train_loss": train_stats["loss"],
+            "train_top1": train_stats["top1"],
+            "val_loss": val_stats["loss"],
+            "val_top1": val_stats["top1"],
+            "learning_rate": lr_used,
+            "train_time": train_time,
+            "val_time": val_time,
+        }
+        history.append(record)
+
+        if log_path is not None:
+            _append_csv_row(log_path, record, epoch)
+
+    return history
+
+
+def _append_csv_row(log_path: Union[str, Path], record: dict, epoch: int) -> None:
+    """向 CSV 追加一行 epoch 记录；文件不存在或为空时先写表头（只写一次）。
+
+    写入失败时抛出带 epoch 与路径的 RuntimeError（保留原始 OSError 链）。
+    """
+    path = Path(log_path)
+    try:
+        new_file = not path.exists() or path.stat().st_size == 0
+        with path.open("a", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            if new_file:
+                writer.writerow(CSV_FIELDS)
+            writer.writerow([record[k] for k in CSV_FIELDS])
+    except OSError as exc:
+        raise RuntimeError(
+            f"训练日志写入失败（epoch={epoch}，路径：{path}）：{exc}") from exc
+
+
+def _save_best_checkpoint(
+    ckpt_path: Union[str, Path],
+    model: torch.nn.Module,
+    epoch: int,
+    best_val_loss: float,
+) -> None:
+    """原子保存最佳 checkpoint（临时文件 + os.replace，降低写入中断损坏风险）。
+
+    父目录不存在自动创建；任何写入/序列化失败都会清理临时文件并抛出
+    带 epoch 与路径的 RuntimeError（保留原始异常链）。
+    """
+    path = Path(ckpt_path)
+    tmp_path = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+        tmp_path = Path(tmp_name)
+        with os.fdopen(fd, "wb") as f:
+            torch.save({
+                # 张量统一转 CPU，保证 CPU/MPS 训练产出的 checkpoint 均可
+                # 在任意设备 map_location 加载；state_dict 含参数与缓冲区
+                "model_state_dict": {k: v.detach().cpu() for k, v in model.state_dict().items()},
+                "epoch": epoch,
+                "best_val_loss": best_val_loss,
+            }, f)
+        os.replace(tmp_path, path)
+        tmp_path = None  # 已成功替换，无需清理
+    except Exception as exc:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+        raise RuntimeError(
+            f"最佳 checkpoint 写入失败（epoch={epoch}，路径：{path}）：{exc}") from exc
