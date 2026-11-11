@@ -1,0 +1,61 @@
+# EfficientViM-M1 实验配置（主模型）
+# 由 configs/experiment_template.yaml 填充而来；与基线共用 data/training 协议。
+#
+# optimizer/training 取官方 ImageNet 训练配置骨架（official/classification/utils/config.py）：
+#   AdamW lr=2e-3, weight_decay=0.05, betas=(0.9,0.999), eps=1e-8；
+#   cosine 退火（WARMUP_LR=2e-6 → BASE_LR=2e-3 → MIN_LR=2e-5，warmup_prefix）。
+# 按课程预算裁剪：官方 300 epoch/warmup 20 → 本实验 100 epoch/warmup 5
+#   （与模板 ⚠️ warmup_epochs: 5 保持一致；官方比例 20/300≈6.7%，5/100=5% 相近）。
+# 官方为逐步 cosine（timm CosineLRScheduler per-step），本项目 engine 为每 epoch
+# step() 契约，故 schedule 以 epoch 为单位等价实现（scripts/train_experiment.py）。
+# 输入分辨率 64×64（docs/model-design.md §2.1 计时决议，2026-11-08）。
+experiment:
+  id: "P1_EfficientViM_efficientvim_m1_seed42"
+  question: "EfficientViM-M1（从零训练）在统一划分/统一增强/三种子下的 Top-1 与训练成本是多少？相对两个卷积基线的差距？"
+  change: "无（主模型基线）"
+  status: "planned"
+  notes: ""
+
+model:
+  name: "efficientvim_m1"
+  num_classes: 100
+  pretrained: false     # EfficientViM 恒从零训练（实验设计③）
+
+data:
+  dataset: "CIFAR-100"
+  data_root: "./data"
+  split_dir: "./experiments/splits"
+  img_size: 64            # 已拍板（2026-11-08）：64×64，docs/model-design.md §2.1
+  val_ratio: 0.10         # 与队友数据模块一致（划分索引已入库锁定）
+  split_seed: 42
+  batch_size: 128
+  num_workers: 0          # Windows 开发默认 0；Mac MPS 训练可调 2-4 并记录
+  train_aug: ["random_crop", "horizontal_flip"]   # v1 默认；mixup/cutmix v1 不加
+  mean: [0.5071, 0.4867, 0.4408]
+  std:  [0.2675, 0.2565, 0.2761]
+
+optimizer:
+  name: "adamw"           # 官方 OPTIMIZER.NAME
+  lr: 0.002               # 官方 BASE_LR=2e-3
+  weight_decay: 0.05      # 官方 TRAIN.WEIGHT_DECAY
+  betas: [0.9, 0.999]     # 官方 OPTIMIZER.BETAS
+  eps: 1.0e-8             # 官方 OPTIMIZER.EPS
+
+training:
+  epochs: 100             # 课程预算 100-150 取下限；官方 300 按比例裁剪
+  warmup_epochs: 5        # 官方 20/300 等比近似（模板既有值）
+  lr_schedule: "cosine"   # 官方 LR_SCHEDULER.NAME（含 warmup_prefix 语义）
+  warmup_lr: 2.0e-6       # 官方 WARMUP_LR
+  min_lr: 2.0e-5          # 官方 MIN_LR
+  label_smoothing: 0.0    # 官方默认关闭（Mixup/CutMix/EMA v1 均不加）
+  seeds: [42, 2024, 2025]
+  device: "auto"          # auto | cpu | cuda | mps
+  amp: false              # 默认 fp32（可复现性优先）
+  resume: ""              # 断点恢复路径（空 = 不恢复；engine v1 未实现 resume，此字段仅占位）
+
+recording:
+  git_commit: ""
+  command: ""
+  config_path: "configs/efficientvim_m1.yaml"
+  outputs:
+    - ""

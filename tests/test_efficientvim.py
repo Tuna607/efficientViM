@@ -267,3 +267,18 @@ def test_t11_baselines():
 def test_t11_baseline_rejects_hsm_mode():
     with pytest.raises(ValueError):
         build_model("resnet18", hsm_mode="none")
+
+
+def test_t11_mobilenet_alias_delegates_to_build_baseline():
+    """两个命名（我方 mobilenetv3_small / 队友 mobilenet_v3_small）指向同一构建器：
+    同种子下逐位一致（新初始化权重随机，需各自重置种子再比较）。"""
+    torch.manual_seed(0)
+    a = build_model("mobilenetv3_small", num_classes=100)
+    torch.manual_seed(0)
+    b = build_model("mobilenet_v3_small", num_classes=100)
+    for pa, pb in zip(a.parameters(), b.parameters()):
+        assert torch.equal(pa, pb), "别名两个名字应构建出相同结构的模型"
+    with torch.no_grad():
+        out_a = a(torch.randn(2, 3, 64, 64))
+        out_b = b(torch.randn(2, 3, 64, 64))
+    assert out_a.shape == out_b.shape == (2, 100)

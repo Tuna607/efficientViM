@@ -16,7 +16,7 @@ data:
   dataset: "CIFAR-100"
   data_root: "./data"
   split_dir: "./experiments/splits"
-  img_size: 32
+  img_size: 64            # 已拍板（2026-11-08）：64×64，docs/model-design.md §2.1
   val_ratio: 0.10
   split_seed: 42
   batch_size: 128

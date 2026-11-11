@@ -23,7 +23,7 @@ data:                     # 与 src/data 模块接口一一对应
   dataset: "CIFAR-100"
   data_root: "./data"
   split_dir: "./experiments/splits"
-  img_size: 32            # ⚠️ 全组待确认（32 原生 / 64 待拍板），拍板前不得私下改
+  img_size: 64            # 已拍板（2026-11-08）：64×64，依据 docs/model-design.md §2.1 计时决议
   val_ratio: 0.10         # ⚠️ 已按指导书约定（训练集划 10% 验证），拍板前不得私下改
   split_seed: 42          # ⚠️ 划分种子已固定并保存索引（experiments/splits/）
   batch_size: 128         # ⚠️ 待与训练框架统一（小显存机器可临时调小并记录）
