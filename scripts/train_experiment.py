@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import subprocess
 import sys
 from datetime import datetime
@@ -170,6 +171,9 @@ def main() -> int:
     epochs = args.epochs if args.epochs is not None else int(cfg["training"]["epochs"])
     device = resolve_device(args.device or cfg["training"].get("device", "auto"))
     exp_id = cfg["experiment"]["id"]
+    # 实际种子写入实验 ID（模板命名 P1_..._seed<种子>）：--seed 覆盖时
+    # 避免多种子结果写进同一目录互相覆盖
+    exp_id = re.sub(r"_seed\d+$", f"_seed{seed}", exp_id)
     if args.smoke:
         exp_id += "_smoke"
     out_dir = args.output_dir or (PROJECT_ROOT / "experiments" / "runs" / exp_id)
