@@ -210,7 +210,7 @@ def main() -> int:
         train_loader, val_loader, test_loader = (
             dm.train_loader(), dm.val_loader(), dm.test_loader())
         s = dm.summary()
-        print(f"[数据] train={s['num_train']} val={s['num_val']} test={s['num_test']}"
+        print(f"[数据] train={s['n_train']} val={s['n_val']} test={s['n_test']}"
               f"  img_size={data_cfg['img_size']}", flush=True)
 
     # ---- 优化器 / 调度器 / 损失 ----
