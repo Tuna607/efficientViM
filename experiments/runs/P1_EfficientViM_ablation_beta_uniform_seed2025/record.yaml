@@ -1,0 +1,73 @@
+experiment:
+  id: P1_EfficientViM_ablation_beta_uniform_seed2025
+  question: 三 stage 统一 state_dim=9（β，去层级化）后 Top-1 变化多少？——检验层级状态设计相对统一状态的增益
+  change: 'model.hsm_mode: hsm → uniform_state（state_dim 49/25/9 → 全 9，其余与主实验完全一致）'
+  status: planned
+  notes: β 消融，三种子 42/2024/2025
+model:
+  name: efficientvim_m1
+  num_classes: 100
+  pretrained: false
+  hsm_mode: uniform_state
+data:
+  dataset: CIFAR-100
+  data_root: ./data
+  split_dir: ./experiments/splits
+  img_size: 64
+  val_ratio: 0.1
+  split_seed: 42
+  batch_size: 128
+  num_workers: 0
+  train_aug:
+  - random_crop
+  - horizontal_flip
+  mean:
+  - 0.5071
+  - 0.4867
+  - 0.4408
+  std:
+  - 0.2675
+  - 0.2565
+  - 0.2761
+optimizer:
+  name: adamw
+  lr: 0.002
+  weight_decay: 0.05
+  betas:
+  - 0.9
+  - 0.999
+  eps: 1.0e-08
+training:
+  epochs: 100
+  warmup_epochs: 5
+  lr_schedule: cosine
+  warmup_lr: 2.0e-06
+  min_lr: 2.0e-05
+  label_smoothing: 0.0
+  seeds:
+  - 42
+  - 2024
+  - 2025
+  device: auto
+  amp: false
+  resume: ''
+run:
+  seed: 2025
+  device: mps
+  num_params: 5759570
+  git_commit: 65d95d37e83e5a433109d23b0c317ee2cc531823
+  command: python scripts/train_experiment.py configs/ablation_beta_uniform.yaml --seed
+    2025
+  config_path: configs/ablation_beta_uniform.yaml
+  started_at: '2026-11-14T21:12:01'
+  outputs:
+  - log.csv
+  - best.pt
+  - metrics_test.json
+  - bn_gamma_stats.json
+  - record.yaml
+  final_train_top1: 0.9989983974358975
+  final_val_top1: 0.5352
+  test_top1: 0.4982
+  test_top5: 0.7868
+  best_epoch: 25
