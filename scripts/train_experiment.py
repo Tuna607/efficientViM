@@ -187,10 +187,13 @@ def main() -> int:
     model_cfg = dict(cfg["model"])
     model = build_model(
         model_cfg["name"], num_classes=int(model_cfg["num_classes"]),
-        pretrained=bool(model_cfg.get("pretrained", False)))
+        pretrained=bool(model_cfg.get("pretrained", False)),
+        hsm_mode=str(model_cfg.get("hsm_mode", "hsm")))
     model.to(device)
     n_params = sum(p.numel() for p in model.parameters())
-    print(f"[模型] {model_cfg['name']}  参数量 {n_params/1e6:.2f}M", flush=True)
+    hsm_mode = str(model_cfg.get("hsm_mode", "hsm"))
+    print(f"[模型] {model_cfg['name']}  hsm_mode={hsm_mode}  参数量 {n_params/1e6:.2f}M",
+          flush=True)
 
     # ---- 数据 ----
     data_cfg = cfg["data"]

@@ -1,0 +1,56 @@
+# 消融实验 β：hsm_mode="uniform_state" —— 去层级化，三 stage 统一 state_dim
+# 与主实验 configs/efficientvim_m1.yaml 唯一差异：model.hsm_mode（单一变量原则）。
+# 三 stage 统一 state_dim=9（uniform_state_dim 默认 9，docs/model-design.md §4.3 β 行），
+# 检验"层级状态设计"（M1：49/25/9 → 全 9）本身的贡献；参数量基本不变（state 全取最小值）。
+# 消融设计：docs/model-design.md §4.3；决议：§7（α+β 两项）。
+experiment:
+  id: "P1_EfficientViM_ablation_beta_uniform_seed42"
+  question: "三 stage 统一 state_dim=9（β，去层级化）后 Top-1 变化多少？——检验层级状态设计相对统一状态的增益"
+  change: "model.hsm_mode: hsm → uniform_state（state_dim 49/25/9 → 全 9，其余与主实验完全一致）"
+  status: "planned"
+  notes: "β 消融，三种子 42/2024/2025"
+
+model:
+  name: "efficientvim_m1"
+  num_classes: 100
+  pretrained: false     # EfficientViM 恒从零训练（实验设计③）
+  hsm_mode: "uniform_state"   # β 消融：统一 state_dim（默认 9）
+
+data:
+  dataset: "CIFAR-100"
+  data_root: "./data"
+  split_dir: "./experiments/splits"
+  img_size: 64            # 已拍板（2026-11-08）：64×64，docs/model-design.md §2.1
+  val_ratio: 0.10
+  split_seed: 42
+  batch_size: 128
+  num_workers: 0
+  train_aug: ["random_crop", "horizontal_flip"]
+  mean: [0.5071, 0.4867, 0.4408]
+  std:  [0.2675, 0.2565, 0.2761]
+
+optimizer:
+  name: "adamw"
+  lr: 0.002
+  weight_decay: 0.05
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+
+training:
+  epochs: 100
+  warmup_epochs: 5
+  lr_schedule: "cosine"
+  warmup_lr: 2.0e-6
+  min_lr: 2.0e-5
+  label_smoothing: 0.0
+  seeds: [42, 2024, 2025]
+  device: "auto"
+  amp: false
+  resume: ""
+
+recording:
+  git_commit: ""
+  command: ""
+  config_path: "configs/ablation_beta_uniform.yaml"
+  outputs:
+    - ""

@@ -1,0 +1,56 @@
+# 消融实验 α：hsm_mode="none" —— 去掉 HSM 状态混合器
+# 与主实验 configs/efficientvim_m1.yaml 唯一差异：model.hsm_mode（单一变量原则）。
+# block 只保留 DWConv→LN→DWConv→FFN（LayerScale 仍 4 支路，mixer 支路恒零），
+# 参数量差 = HSMSSD 参数总量（tests/test_efficientvim.py T10 已核算）。
+# 消融设计：docs/model-design.md §4.3；决议：§7（α+β 两项）。
+experiment:
+  id: "P1_EfficientViM_ablation_alpha_none_seed42"
+  question: "去掉 HSM 混合器（α）后 EfficientViM-M1 在 CIFAR-100 的 Top-1 下降多少？——量化 HSM 序列混合对精度的贡献"
+  change: "model.hsm_mode: hsm → none（其余与主实验完全一致）"
+  status: "planned"
+  notes: "α 消融，三种子 42/2024/2025"
+
+model:
+  name: "efficientvim_m1"
+  num_classes: 100
+  pretrained: false     # EfficientViM 恒从零训练（实验设计③）
+  hsm_mode: "none"      # α 消融：不构建 HSMSSD（docs §4.3）
+
+data:
+  dataset: "CIFAR-100"
+  data_root: "./data"
+  split_dir: "./experiments/splits"
+  img_size: 64            # 已拍板（2026-11-08）：64×64，docs/model-design.md §2.1
+  val_ratio: 0.10
+  split_seed: 42
+  batch_size: 128
+  num_workers: 0          # Mac MPS 训练可调 2-4（主实验即 0，保持一致）
+  train_aug: ["random_crop", "horizontal_flip"]   # v1 默认；mixup/cutmix v1 不加
+  mean: [0.5071, 0.4867, 0.4408]
+  std:  [0.2675, 0.2565, 0.2761]
+
+optimizer:
+  name: "adamw"           # 官方 OPTIMIZER.NAME（与主实验一致）
+  lr: 0.002               # 官方 BASE_LR=2e-3
+  weight_decay: 0.05      # 官方 TRAIN.WEIGHT_DECAY
+  betas: [0.9, 0.999]     # 官方 OPTIMIZER.BETAS
+  eps: 1.0e-8             # 官方 OPTIMIZER.EPS
+
+training:
+  epochs: 100             # 与主实验 EfficientViM 一致（100ep/warmup5）
+  warmup_epochs: 5
+  lr_schedule: "cosine"
+  warmup_lr: 2.0e-6       # 官方 WARMUP_LR
+  min_lr: 2.0e-5          # 官方 MIN_LR
+  label_smoothing: 0.0
+  seeds: [42, 2024, 2025]
+  device: "auto"
+  amp: false
+  resume: ""
+
+recording:
+  git_commit: ""
+  command: ""
+  config_path: "configs/ablation_alpha_none.yaml"
+  outputs:
+    - ""
