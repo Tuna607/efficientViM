@@ -1,0 +1,72 @@
+experiment:
+  id: P1_EfficientViM_efficientvim_m1_seed42
+  question: EfficientViM-M1（从零训练）在统一划分/统一增强/三种子下的 Top-1 与训练成本是多少？相对两个卷积基线的差距？
+  change: 无（主模型基线）
+  status: planned
+  notes: ''
+model:
+  name: efficientvim_m1
+  num_classes: 100
+  pretrained: false
+data:
+  dataset: CIFAR-100
+  data_root: ./data
+  split_dir: ./experiments/splits
+  img_size: 64
+  val_ratio: 0.1
+  split_seed: 42
+  batch_size: 128
+  num_workers: 0
+  train_aug:
+  - random_crop
+  - horizontal_flip
+  mean:
+  - 0.5071
+  - 0.4867
+  - 0.4408
+  std:
+  - 0.2675
+  - 0.2565
+  - 0.2761
+optimizer:
+  name: adamw
+  lr: 0.002
+  weight_decay: 0.05
+  betas:
+  - 0.9
+  - 0.999
+  eps: 1.0e-08
+training:
+  epochs: 100
+  warmup_epochs: 5
+  lr_schedule: cosine
+  warmup_lr: 2.0e-06
+  min_lr: 2.0e-05
+  label_smoothing: 0.0
+  seeds:
+  - 42
+  - 2024
+  - 2025
+  device: auto
+  amp: false
+  resume: ''
+run:
+  seed: 42
+  device: mps
+  num_params: 5811858
+  git_commit: 2c115c19f462243109a889068e0852b05983590d
+  command: python scripts/train_experiment.py configs/efficientvim_m1.yaml --seed
+    42
+  config_path: configs/efficientvim_m1.yaml
+  started_at: '2026-11-14T00:18:22'
+  outputs:
+  - log.csv
+  - best.pt
+  - metrics_test.json
+  - bn_gamma_stats.json
+  - record.yaml
+  final_train_top1: 0.9993100071225072
+  final_val_top1: 0.5266
+  test_top1: 0.496
+  test_top5: 0.7805
+  best_epoch: 21

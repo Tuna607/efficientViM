@@ -1,0 +1,68 @@
+experiment:
+  id: P1_EfficientViM_baseline_resnet18_seed42
+  question: ResNet-18 在统一划分/统一增强/三种子下的 Top-1 与训练成本是多少？
+  change: 无（基线）
+  status: planned
+  notes: ''
+model:
+  name: resnet18
+  num_classes: 100
+  pretrained: false
+data:
+  dataset: CIFAR-100
+  data_root: ./data
+  split_dir: ./experiments/splits
+  img_size: 64
+  val_ratio: 0.1
+  split_seed: 42
+  batch_size: 128
+  num_workers: 0
+  train_aug:
+  - random_crop
+  - horizontal_flip
+  mean:
+  - 0.5071
+  - 0.4867
+  - 0.4408
+  std:
+  - 0.2675
+  - 0.2565
+  - 0.2761
+optimizer:
+  name: adamw
+  lr: 0.001
+  weight_decay: 0.05
+  betas:
+  - 0.9
+  - 0.999
+training:
+  epochs: 150
+  warmup_epochs: 5
+  label_smoothing: 0.0
+  seeds:
+  - 42
+  - 2024
+  - 2025
+  device: auto
+  amp: false
+  resume: ''
+run:
+  seed: 42
+  device: mps
+  num_params: 11227812
+  git_commit: 2c115c19f462243109a889068e0852b05983590d
+  command: python scripts/train_experiment.py configs/baseline_resnet18.yaml --seed
+    42
+  config_path: configs/baseline_resnet18.yaml
+  started_at: '2026-11-14T03:23:37'
+  outputs:
+  - log.csv
+  - best.pt
+  - metrics_test.json
+  - bn_gamma_stats.json
+  - record.yaml
+  final_train_top1: 0.9995993589743589
+  final_val_top1: 0.6058
+  test_top1: 0.5457
+  test_top5: 0.8218
+  best_epoch: 14
