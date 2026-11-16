@@ -8,6 +8,7 @@ model:
   name: efficientvim_m1
   num_classes: 100
   pretrained: false
+  hsm_mode: hsm
 data:
   dataset: CIFAR-100
   data_root: ./data

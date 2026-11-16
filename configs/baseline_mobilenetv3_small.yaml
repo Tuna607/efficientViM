@@ -30,10 +30,14 @@ optimizer:
   lr: 0.001
   weight_decay: 0.05
   betas: [0.9, 0.999]
+  eps: 1.0e-8            # 补记（2026-11-16）：训练时走脚本默认 1e-8，实际执行值
 
 training:
   epochs: 150
   warmup_epochs: 5
+  lr_schedule: "cosine"  # 补记（2026-11-16）：脚本固定 cosine，实际执行
+  warmup_lr: 1.0e-6      # 补记（2026-11-16）：脚本派生 base*1e-3，已从 log.csv 反查核实
+  min_lr: 5.0e-5         # 补记（2026-11-16）：脚本派生 base*0.05，已从 log.csv 反查核实
   label_smoothing: 0.0
   seeds: [42, 2024, 2025]
   device: "auto"
