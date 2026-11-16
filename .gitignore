@@ -16,6 +16,7 @@ venv/
 *.pt
 *.ckpt
 *.safetensors
+*.npz
 
 # 训练日志
 /runs/
