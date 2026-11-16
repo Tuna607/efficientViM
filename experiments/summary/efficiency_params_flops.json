@@ -1,0 +1,72 @@
+{
+  "img_size": 64,
+  "device": "cpu",
+  "flops_convention": "2xMAC, torch.utils.flop_counter (conv/matmul/bmm/sdpa)",
+  "models": [
+    {
+      "key": "resnet18:-",
+      "display": "ResNet-18",
+      "params_total": 11227812,
+      "params_M": 11.227812,
+      "params_hsm": 0,
+      "params_nohsm_M": 11.227812,
+      "flops": 296194048,
+      "flops_M": 296.194048,
+      "flops_G": 0.296194048,
+      "img_size": 64,
+      "device": "cpu"
+    },
+    {
+      "key": "mobilenetv3:-",
+      "display": "MobileNetV3-Small",
+      "params_total": 1620356,
+      "params_M": 1.620356,
+      "params_hsm": 0,
+      "params_nohsm_M": 1.620356,
+      "flops": 11189760,
+      "flops_M": 11.18976,
+      "flops_G": 0.01118976,
+      "img_size": 64,
+      "device": "cpu"
+    },
+    {
+      "key": "efficientvim:hsm",
+      "display": "EfficientViM-M1 (hsm)",
+      "params_total": 5811858,
+      "params_M": 5.811858,
+      "params_hsm": 1022254,
+      "params_nohsm_M": 4.789604,
+      "flops": 68549180,
+      "flops_M": 68.54918,
+      "flops_G": 0.06854918,
+      "img_size": 64,
+      "device": "cpu"
+    },
+    {
+      "key": "efficientvim:none",
+      "display": "EfficientViM-M1 (α: no HSM)",
+      "params_total": 4789604,
+      "params_M": 4.789604,
+      "params_hsm": 0,
+      "params_nohsm_M": 4.789604,
+      "flops": 34251904,
+      "flops_M": 34.251904,
+      "flops_G": 0.034251904,
+      "img_size": 64,
+      "device": "cpu"
+    },
+    {
+      "key": "efficientvim:uniform_state",
+      "display": "EfficientViM-M1 (β: uniform state)",
+      "params_total": 5759570,
+      "params_M": 5.75957,
+      "params_hsm": 969966,
+      "params_nohsm_M": 4.789604,
+      "flops": 51646780,
+      "flops_M": 51.64678,
+      "flops_G": 0.05164678,
+      "img_size": 64,
+      "device": "cpu"
+    }
+  ]
+}

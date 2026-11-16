@@ -1,0 +1,3 @@
+display,family,hsm_mode,epochs,n,seeds,top1_seed42,top1_seed2024,top1_seed2025,top1_mean,top1_std,top1_min,top1_max,top1_spread_pp,top5_mean,top5_std,macro_mean,macro_std,val_mean,val_std,params_M,flops_M,train_time_min,train_time_std,device,commit
+EfficientViM-M1 (α: no HSM),efficientvim,none,100,3,42/2024/2025,0.5304,0.5332,0.5316,0.531733,0.001405,0.5304,0.5332,0.28,0.813767,0.00205,0.531733,0.001405,0.532467,0.0045,4.789604,34.251904,44.959737,0.877455,mps,65d95d3
+EfficientViM-M1 (β: uniform state),efficientvim,uniform_state,100,3,42/2024/2025,0.5033,0.5049,0.4982,0.502133,0.003499,0.4982,0.5049,0.67,0.786267,0.003729,0.502133,0.003499,0.4964,0.005103,5.75957,51.64678,51.48316,0.195839,mps,65d95d3

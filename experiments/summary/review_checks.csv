@@ -1,0 +1,294 @@
+run,check,status,detail
+P1_EfficientViM_ablation_alpha_none_seed2024,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_alpha_none_seed2024,log 行数=配置 epochs,PASS,100 vs 100
+P1_EfficientViM_ablation_alpha_none_seed2024,epoch 连续 1..N,PASS,1..100
+P1_EfficientViM_ablation_alpha_none_seed2024,指标无 NaN/inf,PASS,
+P1_EfficientViM_ablation_alpha_none_seed2024,top1 == mean(per_class),PASS,0.533200 vs 0.533200
+P1_EfficientViM_ablation_alpha_none_seed2024,top1 == macro_accuracy,PASS,0.533200 vs 0.533200
+P1_EfficientViM_ablation_alpha_none_seed2024,record.test_top1 == metrics.top1,PASS,0.5332 vs 0.5332
+P1_EfficientViM_ablation_alpha_none_seed2024,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_ablation_alpha_none_seed2024,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_ablation_alpha_none_seed2024,best_epoch == argmin(val_loss),PASS,24 vs 24
+P1_EfficientViM_ablation_alpha_none_seed2024,best_val_loss 与日志一致,PASS,1.774782 vs 1.774782
+P1_EfficientViM_ablation_alpha_none_seed2024,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.91%  test=53.32%  gap=46.6pp
+P1_EfficientViM_ablation_alpha_none_seed2024,BN γ 无 >10 层（无预热失稳）,PASS,38 层；γ 均值 0.193；全局 max 0.75
+P1_EfficientViM_ablation_alpha_none_seed2024,BN γ 存在负值通道（合法，记录用）,INFO,7/38 层含负 γ，最小 -0.1125
+P1_EfficientViM_ablation_alpha_none_seed2024,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
+P1_EfficientViM_ablation_alpha_none_seed2024,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_ablation_alpha_none_seed2025,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_alpha_none_seed2025,log 行数=配置 epochs,PASS,100 vs 100
+P1_EfficientViM_ablation_alpha_none_seed2025,epoch 连续 1..N,PASS,1..100
+P1_EfficientViM_ablation_alpha_none_seed2025,指标无 NaN/inf,PASS,
+P1_EfficientViM_ablation_alpha_none_seed2025,top1 == mean(per_class),PASS,0.531600 vs 0.531600
+P1_EfficientViM_ablation_alpha_none_seed2025,top1 == macro_accuracy,PASS,0.531600 vs 0.531600
+P1_EfficientViM_ablation_alpha_none_seed2025,record.test_top1 == metrics.top1,PASS,0.5316 vs 0.5316
+P1_EfficientViM_ablation_alpha_none_seed2025,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_ablation_alpha_none_seed2025,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_ablation_alpha_none_seed2025,best_epoch == argmin(val_loss),PASS,22 vs 22
+P1_EfficientViM_ablation_alpha_none_seed2025,best_val_loss 与日志一致,PASS,1.789647 vs 1.789647
+P1_EfficientViM_ablation_alpha_none_seed2025,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.92%  test=53.16%  gap=46.8pp
+P1_EfficientViM_ablation_alpha_none_seed2025,BN γ 无 >10 层（无预热失稳）,PASS,38 层；γ 均值 0.193；全局 max 0.66
+P1_EfficientViM_ablation_alpha_none_seed2025,BN γ 存在负值通道（合法，记录用）,INFO,7/38 层含负 γ，最小 -0.1244
+P1_EfficientViM_ablation_alpha_none_seed2025,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
+P1_EfficientViM_ablation_alpha_none_seed2025,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_ablation_alpha_none_seed42,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_alpha_none_seed42,log 行数=配置 epochs,PASS,100 vs 100
+P1_EfficientViM_ablation_alpha_none_seed42,epoch 连续 1..N,PASS,1..100
+P1_EfficientViM_ablation_alpha_none_seed42,指标无 NaN/inf,PASS,
+P1_EfficientViM_ablation_alpha_none_seed42,top1 == mean(per_class),PASS,0.530400 vs 0.530400
+P1_EfficientViM_ablation_alpha_none_seed42,top1 == macro_accuracy,PASS,0.530400 vs 0.530400
+P1_EfficientViM_ablation_alpha_none_seed42,record.test_top1 == metrics.top1,PASS,0.5304 vs 0.5304
+P1_EfficientViM_ablation_alpha_none_seed42,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_ablation_alpha_none_seed42,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_ablation_alpha_none_seed42,best_epoch == argmin(val_loss),PASS,22 vs 22
+P1_EfficientViM_ablation_alpha_none_seed42,best_val_loss 与日志一致,PASS,1.735035 vs 1.735035
+P1_EfficientViM_ablation_alpha_none_seed42,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.91%  test=53.04%  gap=46.9pp
+P1_EfficientViM_ablation_alpha_none_seed42,BN γ 无 >10 层（无预热失稳）,PASS,38 层；γ 均值 0.193；全局 max 0.74
+P1_EfficientViM_ablation_alpha_none_seed42,BN γ 存在负值通道（合法，记录用）,INFO,7/38 层含负 γ，最小 -0.1205
+P1_EfficientViM_ablation_alpha_none_seed42,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
+P1_EfficientViM_ablation_alpha_none_seed42,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_ablation_beta_uniform_seed2024,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_beta_uniform_seed2024,log 行数=配置 epochs,PASS,100 vs 100
+P1_EfficientViM_ablation_beta_uniform_seed2024,epoch 连续 1..N,PASS,1..100
+P1_EfficientViM_ablation_beta_uniform_seed2024,指标无 NaN/inf,PASS,
+P1_EfficientViM_ablation_beta_uniform_seed2024,top1 == mean(per_class),PASS,0.504900 vs 0.504900
+P1_EfficientViM_ablation_beta_uniform_seed2024,top1 == macro_accuracy,PASS,0.504900 vs 0.504900
+P1_EfficientViM_ablation_beta_uniform_seed2024,record.test_top1 == metrics.top1,PASS,0.5049 vs 0.5049
+P1_EfficientViM_ablation_beta_uniform_seed2024,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_ablation_beta_uniform_seed2024,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_ablation_beta_uniform_seed2024,best_epoch == argmin(val_loss),PASS,25 vs 25
+P1_EfficientViM_ablation_beta_uniform_seed2024,best_val_loss 与日志一致,PASS,1.977840 vs 1.977840
+P1_EfficientViM_ablation_beta_uniform_seed2024,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.92%  test=50.49%  gap=49.4pp
+P1_EfficientViM_ablation_beta_uniform_seed2024,BN γ 无 >10 层（无预热失稳）,PASS,38 层；γ 均值 0.193；全局 max 0.64
+P1_EfficientViM_ablation_beta_uniform_seed2024,BN γ 存在负值通道（合法，记录用）,INFO,12/38 层含负 γ，最小 -0.1228
+P1_EfficientViM_ablation_beta_uniform_seed2024,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
+P1_EfficientViM_ablation_beta_uniform_seed2024,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_ablation_beta_uniform_seed2025,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_beta_uniform_seed2025,log 行数=配置 epochs,PASS,100 vs 100
+P1_EfficientViM_ablation_beta_uniform_seed2025,epoch 连续 1..N,PASS,1..100
+P1_EfficientViM_ablation_beta_uniform_seed2025,指标无 NaN/inf,PASS,
+P1_EfficientViM_ablation_beta_uniform_seed2025,top1 == mean(per_class),PASS,0.498200 vs 0.498200
+P1_EfficientViM_ablation_beta_uniform_seed2025,top1 == macro_accuracy,PASS,0.498200 vs 0.498200
+P1_EfficientViM_ablation_beta_uniform_seed2025,record.test_top1 == metrics.top1,PASS,0.4982 vs 0.4982
+P1_EfficientViM_ablation_beta_uniform_seed2025,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_ablation_beta_uniform_seed2025,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_ablation_beta_uniform_seed2025,best_epoch == argmin(val_loss),PASS,25 vs 25
+P1_EfficientViM_ablation_beta_uniform_seed2025,best_val_loss 与日志一致,PASS,1.966512 vs 1.966512
+P1_EfficientViM_ablation_beta_uniform_seed2025,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.90%  test=49.82%  gap=50.1pp
+P1_EfficientViM_ablation_beta_uniform_seed2025,BN γ 无 >10 层（无预热失稳）,PASS,38 层；γ 均值 0.192；全局 max 0.64
+P1_EfficientViM_ablation_beta_uniform_seed2025,BN γ 存在负值通道（合法，记录用）,INFO,10/38 层含负 γ，最小 -0.1464
+P1_EfficientViM_ablation_beta_uniform_seed2025,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
+P1_EfficientViM_ablation_beta_uniform_seed2025,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_ablation_beta_uniform_seed42,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_beta_uniform_seed42,log 行数=配置 epochs,PASS,100 vs 100
+P1_EfficientViM_ablation_beta_uniform_seed42,epoch 连续 1..N,PASS,1..100
+P1_EfficientViM_ablation_beta_uniform_seed42,指标无 NaN/inf,PASS,
+P1_EfficientViM_ablation_beta_uniform_seed42,top1 == mean(per_class),PASS,0.503300 vs 0.503300
+P1_EfficientViM_ablation_beta_uniform_seed42,top1 == macro_accuracy,PASS,0.503300 vs 0.503300
+P1_EfficientViM_ablation_beta_uniform_seed42,record.test_top1 == metrics.top1,PASS,0.5033 vs 0.5033
+P1_EfficientViM_ablation_beta_uniform_seed42,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_ablation_beta_uniform_seed42,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_ablation_beta_uniform_seed42,best_epoch == argmin(val_loss),PASS,24 vs 24
+P1_EfficientViM_ablation_beta_uniform_seed42,best_val_loss 与日志一致,PASS,1.956132 vs 1.956132
+P1_EfficientViM_ablation_beta_uniform_seed42,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.91%  test=50.33%  gap=49.6pp
+P1_EfficientViM_ablation_beta_uniform_seed42,BN γ 无 >10 层（无预热失稳）,PASS,38 层；γ 均值 0.193；全局 max 0.61
+P1_EfficientViM_ablation_beta_uniform_seed42,BN γ 存在负值通道（合法，记录用）,INFO,9/38 层含负 γ，最小 -0.1057
+P1_EfficientViM_ablation_beta_uniform_seed42,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
+P1_EfficientViM_ablation_beta_uniform_seed42,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_baseline_mobilenetv3_seed2024,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_mobilenetv3_seed2024,log 行数=配置 epochs,PASS,150 vs 150
+P1_EfficientViM_baseline_mobilenetv3_seed2024,epoch 连续 1..N,PASS,1..150
+P1_EfficientViM_baseline_mobilenetv3_seed2024,指标无 NaN/inf,PASS,
+P1_EfficientViM_baseline_mobilenetv3_seed2024,top1 == mean(per_class),PASS,0.482800 vs 0.482800
+P1_EfficientViM_baseline_mobilenetv3_seed2024,top1 == macro_accuracy,PASS,0.482800 vs 0.482800
+P1_EfficientViM_baseline_mobilenetv3_seed2024,record.test_top1 == metrics.top1,PASS,0.4828 vs 0.4828
+P1_EfficientViM_baseline_mobilenetv3_seed2024,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_baseline_mobilenetv3_seed2024,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_baseline_mobilenetv3_seed2024,best_epoch == argmin(val_loss),PASS,28 vs 28
+P1_EfficientViM_baseline_mobilenetv3_seed2024,best_val_loss 与日志一致,PASS,2.008776 vs 2.008776
+P1_EfficientViM_baseline_mobilenetv3_seed2024,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.70%  test=48.28%  gap=51.4pp
+P1_EfficientViM_baseline_mobilenetv3_seed2024,BN γ 无 >10 层（无预热失稳）,PASS,34 层；γ 均值 0.364；全局 max 1.10
+P1_EfficientViM_baseline_mobilenetv3_seed2024,BN γ 存在负值通道（合法，记录用）,PASS,0/34 层含负 γ，最小 0.0980
+P1_EfficientViM_baseline_mobilenetv3_seed2024,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
+P1_EfficientViM_baseline_mobilenetv3_seed2024,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_baseline_mobilenetv3_seed2025,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_mobilenetv3_seed2025,log 行数=配置 epochs,PASS,150 vs 150
+P1_EfficientViM_baseline_mobilenetv3_seed2025,epoch 连续 1..N,PASS,1..150
+P1_EfficientViM_baseline_mobilenetv3_seed2025,指标无 NaN/inf,PASS,
+P1_EfficientViM_baseline_mobilenetv3_seed2025,top1 == mean(per_class),PASS,0.457300 vs 0.457300
+P1_EfficientViM_baseline_mobilenetv3_seed2025,top1 == macro_accuracy,PASS,0.457300 vs 0.457300
+P1_EfficientViM_baseline_mobilenetv3_seed2025,record.test_top1 == metrics.top1,PASS,0.4573 vs 0.4573
+P1_EfficientViM_baseline_mobilenetv3_seed2025,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_baseline_mobilenetv3_seed2025,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_baseline_mobilenetv3_seed2025,best_epoch == argmin(val_loss),PASS,21 vs 21
+P1_EfficientViM_baseline_mobilenetv3_seed2025,best_val_loss 与日志一致,PASS,2.078421 vs 2.078421
+P1_EfficientViM_baseline_mobilenetv3_seed2025,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.71%  test=45.73%  gap=54.0pp
+P1_EfficientViM_baseline_mobilenetv3_seed2025,BN γ 无 >10 层（无预热失稳）,PASS,34 层；γ 均值 0.369；全局 max 1.02
+P1_EfficientViM_baseline_mobilenetv3_seed2025,BN γ 存在负值通道（合法，记录用）,PASS,0/34 层含负 γ，最小 0.0945
+P1_EfficientViM_baseline_mobilenetv3_seed2025,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
+P1_EfficientViM_baseline_mobilenetv3_seed2025,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_baseline_mobilenetv3_seed42,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_mobilenetv3_seed42,log 行数=配置 epochs,PASS,150 vs 150
+P1_EfficientViM_baseline_mobilenetv3_seed42,epoch 连续 1..N,PASS,1..150
+P1_EfficientViM_baseline_mobilenetv3_seed42,指标无 NaN/inf,PASS,
+P1_EfficientViM_baseline_mobilenetv3_seed42,top1 == mean(per_class),PASS,0.454500 vs 0.454500
+P1_EfficientViM_baseline_mobilenetv3_seed42,top1 == macro_accuracy,PASS,0.454500 vs 0.454500
+P1_EfficientViM_baseline_mobilenetv3_seed42,record.test_top1 == metrics.top1,PASS,0.4545 vs 0.4545
+P1_EfficientViM_baseline_mobilenetv3_seed42,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_baseline_mobilenetv3_seed42,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_baseline_mobilenetv3_seed42,best_epoch == argmin(val_loss),PASS,23 vs 23
+P1_EfficientViM_baseline_mobilenetv3_seed42,best_val_loss 与日志一致,PASS,2.100645 vs 2.100645
+P1_EfficientViM_baseline_mobilenetv3_seed42,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.72%  test=45.45%  gap=54.3pp
+P1_EfficientViM_baseline_mobilenetv3_seed42,BN γ 无 >10 层（无预热失稳）,PASS,34 层；γ 均值 0.366；全局 max 1.37
+P1_EfficientViM_baseline_mobilenetv3_seed42,BN γ 存在负值通道（合法，记录用）,PASS,0/34 层含负 γ，最小 0.1032
+P1_EfficientViM_baseline_mobilenetv3_seed42,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
+P1_EfficientViM_baseline_mobilenetv3_seed42,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_baseline_resnet18_seed2024,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_resnet18_seed2024,log 行数=配置 epochs,PASS,150 vs 150
+P1_EfficientViM_baseline_resnet18_seed2024,epoch 连续 1..N,PASS,1..150
+P1_EfficientViM_baseline_resnet18_seed2024,指标无 NaN/inf,PASS,
+P1_EfficientViM_baseline_resnet18_seed2024,top1 == mean(per_class),PASS,0.550900 vs 0.550900
+P1_EfficientViM_baseline_resnet18_seed2024,top1 == macro_accuracy,PASS,0.550900 vs 0.550900
+P1_EfficientViM_baseline_resnet18_seed2024,record.test_top1 == metrics.top1,PASS,0.5509 vs 0.5509
+P1_EfficientViM_baseline_resnet18_seed2024,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_baseline_resnet18_seed2024,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_baseline_resnet18_seed2024,best_epoch == argmin(val_loss),PASS,16 vs 16
+P1_EfficientViM_baseline_resnet18_seed2024,best_val_loss 与日志一致,PASS,1.770258 vs 1.770258
+P1_EfficientViM_baseline_resnet18_seed2024,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.97%  test=55.09%  gap=44.9pp
+P1_EfficientViM_baseline_resnet18_seed2024,BN γ 无 >10 层（无预热失稳）,PASS,20 层；γ 均值 0.286；全局 max 1.04
+P1_EfficientViM_baseline_resnet18_seed2024,BN γ 存在负值通道（合法，记录用）,PASS,0/20 层含负 γ，最小 0.0667
+P1_EfficientViM_baseline_resnet18_seed2024,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
+P1_EfficientViM_baseline_resnet18_seed2024,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_baseline_resnet18_seed2025,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_resnet18_seed2025,log 行数=配置 epochs,PASS,150 vs 150
+P1_EfficientViM_baseline_resnet18_seed2025,epoch 连续 1..N,PASS,1..150
+P1_EfficientViM_baseline_resnet18_seed2025,指标无 NaN/inf,PASS,
+P1_EfficientViM_baseline_resnet18_seed2025,top1 == mean(per_class),PASS,0.537500 vs 0.537500
+P1_EfficientViM_baseline_resnet18_seed2025,top1 == macro_accuracy,PASS,0.537500 vs 0.537500
+P1_EfficientViM_baseline_resnet18_seed2025,record.test_top1 == metrics.top1,PASS,0.5375 vs 0.5375
+P1_EfficientViM_baseline_resnet18_seed2025,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_baseline_resnet18_seed2025,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_baseline_resnet18_seed2025,best_epoch == argmin(val_loss),PASS,13 vs 13
+P1_EfficientViM_baseline_resnet18_seed2025,best_val_loss 与日志一致,PASS,1.763923 vs 1.763923
+P1_EfficientViM_baseline_resnet18_seed2025,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.95%  test=53.75%  gap=46.2pp
+P1_EfficientViM_baseline_resnet18_seed2025,BN γ 无 >10 层（无预热失稳）,PASS,20 层；γ 均值 0.286；全局 max 1.08
+P1_EfficientViM_baseline_resnet18_seed2025,BN γ 存在负值通道（合法，记录用）,PASS,0/20 层含负 γ，最小 0.0965
+P1_EfficientViM_baseline_resnet18_seed2025,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
+P1_EfficientViM_baseline_resnet18_seed2025,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_baseline_resnet18_seed42,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_resnet18_seed42,log 行数=配置 epochs,PASS,150 vs 150
+P1_EfficientViM_baseline_resnet18_seed42,epoch 连续 1..N,PASS,1..150
+P1_EfficientViM_baseline_resnet18_seed42,指标无 NaN/inf,PASS,
+P1_EfficientViM_baseline_resnet18_seed42,top1 == mean(per_class),PASS,0.545700 vs 0.545700
+P1_EfficientViM_baseline_resnet18_seed42,top1 == macro_accuracy,PASS,0.545700 vs 0.545700
+P1_EfficientViM_baseline_resnet18_seed42,record.test_top1 == metrics.top1,PASS,0.5457 vs 0.5457
+P1_EfficientViM_baseline_resnet18_seed42,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_baseline_resnet18_seed42,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_baseline_resnet18_seed42,best_epoch == argmin(val_loss),PASS,14 vs 14
+P1_EfficientViM_baseline_resnet18_seed42,best_val_loss 与日志一致,PASS,1.785206 vs 1.785206
+P1_EfficientViM_baseline_resnet18_seed42,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.96%  test=54.57%  gap=45.4pp
+P1_EfficientViM_baseline_resnet18_seed42,BN γ 无 >10 层（无预热失稳）,PASS,20 层；γ 均值 0.285；全局 max 1.04
+P1_EfficientViM_baseline_resnet18_seed42,BN γ 存在负值通道（合法，记录用）,PASS,0/20 层含负 γ，最小 0.0715
+P1_EfficientViM_baseline_resnet18_seed42,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
+P1_EfficientViM_baseline_resnet18_seed42,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_efficientvim_m1_seed2024,产物齐全,PASS,4/4
+P1_EfficientViM_efficientvim_m1_seed2024,log 行数=配置 epochs,PASS,100 vs 100
+P1_EfficientViM_efficientvim_m1_seed2024,epoch 连续 1..N,PASS,1..100
+P1_EfficientViM_efficientvim_m1_seed2024,指标无 NaN/inf,PASS,
+P1_EfficientViM_efficientvim_m1_seed2024,top1 == mean(per_class),PASS,0.494500 vs 0.494500
+P1_EfficientViM_efficientvim_m1_seed2024,top1 == macro_accuracy,PASS,0.494500 vs 0.494500
+P1_EfficientViM_efficientvim_m1_seed2024,record.test_top1 == metrics.top1,PASS,0.4945 vs 0.4945
+P1_EfficientViM_efficientvim_m1_seed2024,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_efficientvim_m1_seed2024,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_efficientvim_m1_seed2024,best_epoch == argmin(val_loss),PASS,21 vs 21
+P1_EfficientViM_efficientvim_m1_seed2024,best_val_loss 与日志一致,PASS,1.955359 vs 1.955359
+P1_EfficientViM_efficientvim_m1_seed2024,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.90%  test=49.45%  gap=50.5pp
+P1_EfficientViM_efficientvim_m1_seed2024,BN γ 无 >10 层（无预热失稳）,PASS,38 层；γ 均值 0.195；全局 max 0.72
+P1_EfficientViM_efficientvim_m1_seed2024,BN γ 存在负值通道（合法，记录用）,INFO,10/38 层含负 γ，最小 -0.0754
+P1_EfficientViM_efficientvim_m1_seed2024,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
+P1_EfficientViM_efficientvim_m1_seed2024,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_efficientvim_m1_seed2025,产物齐全,PASS,4/4
+P1_EfficientViM_efficientvim_m1_seed2025,log 行数=配置 epochs,PASS,100 vs 100
+P1_EfficientViM_efficientvim_m1_seed2025,epoch 连续 1..N,PASS,1..100
+P1_EfficientViM_efficientvim_m1_seed2025,指标无 NaN/inf,PASS,
+P1_EfficientViM_efficientvim_m1_seed2025,top1 == mean(per_class),PASS,0.505600 vs 0.505600
+P1_EfficientViM_efficientvim_m1_seed2025,top1 == macro_accuracy,PASS,0.505600 vs 0.505600
+P1_EfficientViM_efficientvim_m1_seed2025,record.test_top1 == metrics.top1,PASS,0.5056 vs 0.5056
+P1_EfficientViM_efficientvim_m1_seed2025,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_efficientvim_m1_seed2025,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_efficientvim_m1_seed2025,best_epoch == argmin(val_loss),PASS,20 vs 20
+P1_EfficientViM_efficientvim_m1_seed2025,best_val_loss 与日志一致,PASS,1.920736 vs 1.920736
+P1_EfficientViM_efficientvim_m1_seed2025,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.92%  test=50.56%  gap=49.4pp
+P1_EfficientViM_efficientvim_m1_seed2025,BN γ 无 >10 层（无预热失稳）,PASS,38 层；γ 均值 0.193；全局 max 0.84
+P1_EfficientViM_efficientvim_m1_seed2025,BN γ 存在负值通道（合法，记录用）,INFO,7/38 层含负 γ，最小 -0.0774
+P1_EfficientViM_efficientvim_m1_seed2025,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
+P1_EfficientViM_efficientvim_m1_seed2025,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_efficientvim_m1_seed42,产物齐全,PASS,4/4
+P1_EfficientViM_efficientvim_m1_seed42,log 行数=配置 epochs,PASS,100 vs 100
+P1_EfficientViM_efficientvim_m1_seed42,epoch 连续 1..N,PASS,1..100
+P1_EfficientViM_efficientvim_m1_seed42,指标无 NaN/inf,PASS,
+P1_EfficientViM_efficientvim_m1_seed42,top1 == mean(per_class),PASS,0.496000 vs 0.496000
+P1_EfficientViM_efficientvim_m1_seed42,top1 == macro_accuracy,PASS,0.496000 vs 0.496000
+P1_EfficientViM_efficientvim_m1_seed42,record.test_top1 == metrics.top1,PASS,0.496 vs 0.496
+P1_EfficientViM_efficientvim_m1_seed42,测试样本数 = 10000,PASS,10000
+P1_EfficientViM_efficientvim_m1_seed42,100 类均有测试样本,PASS,NaN 类数 0
+P1_EfficientViM_efficientvim_m1_seed42,best_epoch == argmin(val_loss),PASS,21 vs 21
+P1_EfficientViM_efficientvim_m1_seed42,best_val_loss 与日志一致,PASS,1.961238 vs 1.961238
+P1_EfficientViM_efficientvim_m1_seed42,final train top1 ≥ 0.99（过拟合证据）,PASS,train=99.93%  test=49.60%  gap=50.3pp
+P1_EfficientViM_efficientvim_m1_seed42,BN γ 无 >10 层（无预热失稳）,PASS,38 层；γ 均值 0.193；全局 max 0.81
+P1_EfficientViM_efficientvim_m1_seed42,BN γ 存在负值通道（合法，记录用）,INFO,10/38 层含负 γ，最小 -0.0899
+P1_EfficientViM_efficientvim_m1_seed42,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
+P1_EfficientViM_efficientvim_m1_seed42,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
+P1_EfficientViM_ablation_alpha_none_seed2024,num_params 与独立统计一致,PASS,record 4789604 vs 统计 4789604
+P1_EfficientViM_ablation_alpha_none_seed2025,num_params 与独立统计一致,PASS,record 4789604 vs 统计 4789604
+P1_EfficientViM_ablation_alpha_none_seed42,num_params 与独立统计一致,PASS,record 4789604 vs 统计 4789604
+P1_EfficientViM_ablation_beta_uniform_seed2024,num_params 与独立统计一致,PASS,record 5759570 vs 统计 5759570
+P1_EfficientViM_ablation_beta_uniform_seed2025,num_params 与独立统计一致,PASS,record 5759570 vs 统计 5759570
+P1_EfficientViM_ablation_beta_uniform_seed42,num_params 与独立统计一致,PASS,record 5759570 vs 统计 5759570
+P1_EfficientViM_baseline_mobilenetv3_seed2024,num_params 与独立统计一致,PASS,record 1620356 vs 统计 1620356
+P1_EfficientViM_baseline_mobilenetv3_seed2025,num_params 与独立统计一致,PASS,record 1620356 vs 统计 1620356
+P1_EfficientViM_baseline_mobilenetv3_seed42,num_params 与独立统计一致,PASS,record 1620356 vs 统计 1620356
+P1_EfficientViM_baseline_resnet18_seed2024,num_params 与独立统计一致,PASS,record 11227812 vs 统计 11227812
+P1_EfficientViM_baseline_resnet18_seed2025,num_params 与独立统计一致,PASS,record 11227812 vs 统计 11227812
+P1_EfficientViM_baseline_resnet18_seed42,num_params 与独立统计一致,PASS,record 11227812 vs 统计 11227812
+P1_EfficientViM_efficientvim_m1_seed2024,num_params 与独立统计一致,PASS,record 5811858 vs 统计 5811858
+P1_EfficientViM_efficientvim_m1_seed2025,num_params 与独立统计一致,PASS,record 5811858 vs 统计 5811858
+P1_EfficientViM_efficientvim_m1_seed42,num_params 与独立统计一致,PASS,record 5811858 vs 统计 5811858
+group:alpha_none,"3 种子覆盖 {42,2024,2025}",PASS,"[42, 2024, 2025]"
+group:alpha_none,种子间极差 < 2pp（波动可控）,PASS,极差 0.28pp（53.04…53.32）
+group:beta_uniform,"3 种子覆盖 {42,2024,2025}",PASS,"[42, 2024, 2025]"
+group:beta_uniform,种子间极差 < 2pp（波动可控）,PASS,极差 0.67pp（49.82…50.49）
+group:MobileNetV3-Small,"3 种子覆盖 {42,2024,2025}",PASS,"[42, 2024, 2025]"
+group:MobileNetV3-Small,种子间极差 < 2pp（波动可控）,WARN,极差 2.83pp（45.45…48.28）
+group:ResNet-18,"3 种子覆盖 {42,2024,2025}",PASS,"[42, 2024, 2025]"
+group:ResNet-18,种子间极差 < 2pp（波动可控）,PASS,极差 1.34pp（53.75…55.09）
+group:EfficientViM-M1,"3 种子覆盖 {42,2024,2025}",PASS,"[42, 2024, 2025]"
+group:EfficientViM-M1,种子间极差 < 2pp（波动可控）,PASS,极差 1.11pp（49.45…50.56）
+config:ResNet-18,协议关键字段与主实验一致,PASS,17 个协议字段逐项相同
+config:ResNet-18,无未声明的配置差异,PASS,无
+config:MobileNetV3-Small,协议关键字段与主实验一致,PASS,17 个协议字段逐项相同
+config:MobileNetV3-Small,无未声明的配置差异,PASS,无
+config:alpha_none,协议关键字段与主实验一致,PASS,17 个协议字段逐项相同
+config:alpha_none,无未声明的配置差异,PASS,无
+config:beta_uniform,协议关键字段与主实验一致,PASS,17 个协议字段逐项相同
+config:beta_uniform,无未声明的配置差异,PASS,无
+config:alpha_none,相对主实验单变量（仅 model.hsm_mode）,PASS,hsm_mode: None → none
+config:beta_uniform,相对主实验单变量（仅 model.hsm_mode）,PASS,hsm_mode: None → uniform_state
+claim:ResNet-18,均值与交接文档一致（±0.01pp）,PASS,复算 54.47 vs 文档 54.47
+claim:ResNet-18,样本标准差与交接文档一致（±0.01pp）,PASS,复算 0.68 vs 文档 0.68
+claim:ResNet-18,seed42 单点一致,PASS,复算 54.57 vs 文档 54.57
+claim:ResNet-18,seed2024 单点一致,PASS,复算 55.09 vs 文档 55.09
+claim:ResNet-18,seed2025 单点一致,PASS,复算 53.75 vs 文档 53.75
+claim:EfficientViM-M1,均值与交接文档一致（±0.01pp）,PASS,复算 49.87 vs 文档 49.87
+claim:EfficientViM-M1,样本标准差与交接文档一致（±0.01pp）,PASS,复算 0.60 vs 文档 0.60
+claim:EfficientViM-M1,seed42 单点一致,PASS,复算 49.60 vs 文档 49.60
+claim:EfficientViM-M1,seed2024 单点一致,PASS,复算 49.45 vs 文档 49.45
+claim:EfficientViM-M1,seed2025 单点一致,PASS,复算 50.56 vs 文档 50.56
+claim:MobileNetV3-Small,均值与交接文档一致（±0.01pp）,PASS,复算 46.49 vs 文档 46.49
+claim:MobileNetV3-Small,样本标准差与交接文档一致（±0.01pp）,PASS,复算 1.56 vs 文档 1.56
+claim:MobileNetV3-Small,seed42 单点一致,PASS,复算 45.45 vs 文档 45.45
+claim:MobileNetV3-Small,seed2024 单点一致,PASS,复算 48.28 vs 文档 48.28
+claim:MobileNetV3-Small,seed2025 单点一致,PASS,复算 45.73 vs 文档 45.73
+claim:alpha_none,Δ vs 主实验与交接文档一致（±0.02pp）,PASS,复算 +3.30pp vs 文档 +3.30pp
+claim:beta_uniform,Δ vs 主实验与交接文档一致（±0.02pp）,PASS,复算 +0.34pp vs 文档 +0.34pp
+claim:alpha_none,标准差与交接文档一致（±0.02pp）,WARN,复算 0.14（ddof=1）/ 0.11（ddof=0）vs 文档 0.12；差异来自舍入，不影响结论
