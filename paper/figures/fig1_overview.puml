@@ -1,0 +1,59 @@
+@startuml fig1_overview
+!pragma layout smetana
+' EfficientViM 整体结构（报告 图1）
+' 渲染：plantuml fig1_overview.puml -tpng 或 -tsvg（SVG 矢量，Word/PDF 直接可用）
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 12
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+left to right direction
+
+component "输入\n3×64×64" as IN #F5F5F5
+component "Stem\nConv3×3-s2 ×4\nBN+SiLU，16×↓" as STEM
+component "Stage 1\nBlock×2\nd=128，N=49\n128×4×4" as S1
+component "PatchMerging\n空间减半+升维" as PM1 #EEF3FB
+component "Stage 2\nBlock×2\nd=256，N=25\n256×2×2" as S2
+component "PatchMerging\n空间减半+升维" as PM2 #EEF3FB
+component "Stage 3\nBlock×2\nd=512，N=9\n512×1×1" as S3
+component "多尺度隐状态融合头\n{h1, h2, h3, x3} 各自\nLN → GAP → Linear(→100)\nsoftmax 权重 w1..w4 加权求和" as HEAD #F3F7EC
+component "输出\n100 类 logits" as OUT #F5F5F5
+
+IN --> STEM
+STEM --> S1
+S1 --> PM1
+PM1 --> S2
+S2 --> PM2
+PM2 --> S3
+S3 --> HEAD
+HEAD --> OUT
+
+' 隐状态（虚线）；x3 为 S3→HEAD 的实线主 flow，已含在上面
+S1 .> HEAD : h1（虚线=隐状态）
+S2 .> HEAD : h2
+S3 .> HEAD : h3
+
+note bottom of S3
+  消融 β：N = 9/9/9（去层级化）
+  消融 α：HSMSSD 整体移除
+end note
+
+package "EfficientViM Block ×2（放大）" as BLK {
+  component "DWConv1\n3×3 深度卷积+BN" as D1
+  component "LN → HSMSSD\n（序列混合，输出 h）" as MIX
+  component "DWConv2\n3×3 深度卷积+BN" as D2
+  component "FFN\n1×1 升维 4× → 降回" as FFN1
+  D1 --> MIX
+  MIX --> D2
+  D2 --> FFN1
+  note right of MIX
+    四条支路 sigmoid 门控残差：
+    x ← (1−αi)⊙x + αi⊙f(x)，i=0..3
+    （对应 D1/MIX/D2/FFN 四路）
+  end note
+}
+@enduml

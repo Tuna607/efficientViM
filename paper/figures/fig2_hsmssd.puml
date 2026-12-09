@@ -1,0 +1,52 @@
+@startuml fig2_hsmssd
+!pragma layout smetana
+' HSM-SSD 模块计算流程（报告 图2）
+' 渲染：plantuml fig2_hsmssd.puml -tpng 或 -tsvg
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 12
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+left to right direction
+
+component "X\ntokens d×L\n(L = H×H)" as X #F5F5F5
+component "1×1 Conv → 3N 通道\n→ 3×3 DWConv 平滑" as PROJ
+component "B\n(N×L)" as B
+component "C\n(N×L)" as C
+component "Δ\n(N×L)" as DT
+component "A_p (N)\n可学衰减参数" as AP #F3F7EC
+component "Â = softmax_L(Δ + A_p)\n(N×L)" as A
+component "Â ⊙ B" as AB
+component "h = X·(Â⊙B)ᵀ\n(d×N)\n状态压缩：整段序列 L → N 维" as H #EEF3FB
+component "hz 投影 → h, z\n(各 d 维)" as HZ
+component "门控\ng = h⊙SiLU(z) + h⊙D\n(D 可学标量)" as GATE
+component "out_proj" as OUTP
+component "y = ĝ·C\n(d×L)" as Y #F5F5F5
+component "送多尺度融合头\n（报告 图1）" as FH #F3F7EC
+
+X --> PROJ
+PROJ --> B
+PROJ --> C
+PROJ --> DT
+DT --> A
+AP --> A
+B --> AB
+A --> AB
+X --> H
+AB --> H
+H --> HZ
+HZ --> GATE
+GATE --> OUTP
+OUTP --> Y
+C --> Y
+H .> FH : h（虚线）
+
+note bottom of H
+  N 取值：stage1/2/3 = 49/25/9（7²/5²/3²，层级设计）
+  消融 α：本模块整体移除；消融 β：N 统一为 9
+end note
+@enduml
