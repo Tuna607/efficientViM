@@ -119,7 +119,7 @@ python scripts/make_figures.py
 | `bn_gamma_stats.json` | 各 BN 层 γ 的 min/max/mean（预热稳定性诊断） | ✅ |
 | `record.yaml` | 配置 + 运行元信息（seed/device/params/commit/command）+ `judgment`/`next` 判定字段 | ✅ |
 | `confusion_matrix.json`、`error_cases.json` | 混淆矩阵（计数 + 行归一化）、全部误分类样本及置信度 | ✅ |
-| `predictions.npz` | 全量 softmax 概率 `[10000,100]` + `targets`（校准/分位分析用） | ✅ 白名单放行，每组约 0.3–0.6 MB |
+| `predictions.npz` | 全量 softmax 概率 `[10000,100]` + `targets`（校准/分位分析用） | ✅ 白名单放行，每组约 3.6 MB |
 | `best.pt`、`last.pt` | 最优权重与续训快照（含 optimizer/scheduler/RNG），约 20 MB/组 | ❌ 超仓库容量，仅本地 |
 
 `predictions.npz` 由 `scripts/dump_eval_artifacts.py` 从本地 `best.pt` 纯推理生成

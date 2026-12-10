@@ -15,7 +15,7 @@
    - confusion_matrix.json : 计数矩阵 + 按真实类归一化矩阵（fig 热图直接可用）
    - error_cases.json      : 全部误分类 {index,true,pred,prob,true_prob}
    - predictions.npz       : probs [N,C] + targets [N]（校准/分位分析用；
-                             体积原因不入库，同 best.pt 留本地）
+                             压缩后每组约 0.3–0.6 MB，.gitignore 白名单放行入库）
 
 用法：python scripts/dump_eval_artifacts.py [--device mps]
 """
