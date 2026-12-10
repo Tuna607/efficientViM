@@ -45,7 +45,8 @@ training:
   seeds: [42, 2024, 2025] # 主表至少 3 个随机种子（指导书最低完成线）
   device: "auto"          # auto | cpu | cuda | mps
   amp: false              # 默认 fp32（可复现性优先）；开 AMP 必须写入记录
-  resume: ""              # 断点恢复路径（空 = 不恢复）
+  resume: ""              # 断点恢复路径（指向某次运行的 last.pt；空 = 不恢复）
+  patience: null          # 早停：val_loss 连续 N 轮无刷新最佳则提前终止（null = 不启用）
 
 recording:                # 每次实验必须记录（指导书要求，逐项填）
   git_commit: ""          # 运行时的 git commit（主表必须可追溯）

@@ -250,7 +250,7 @@ softmax 融合头的类别后验；优化器为 AdamW[13]，完整协议见第 4
 载入，验收测试 T7/T10）。环境适配的关键决策：本机 macOS 14.6 上
 torch 2.15 的 MPS 后端对“3D matmul × 转置非连续操作数”（即 HSMSSD 的
 `x @ AB.transpose(-2,-1)` 模式）原生崩溃，降级 torch 2.8.0 后 6/6 探针
-通过；训练采用 fp32（AMP 关闭，可复现性优先）。checkpoint 按验证集 loss 最低保存（`best.pt`，模型选择规则见 4.3 节），不改动模型结构的 64×64 输入改造由数据侧双线性
+通过；训练采用 fp32（AMP 关闭，可复现性优先）。checkpoint 按验证集 loss 最低保存（`best.pt`，模型选择规则见 4.3 节），训练器同时支持断点续训快照 `last.pt`（含优化器/调度器/三类随机状态）与 `patience` 早停（正式实验均未启用，固定预算 + val loss 选模口径不变）；不改动模型结构的 64×64 输入改造由数据侧双线性
 上采样完成（4.2 节）。
 
 与两个卷积基线的结构差异：ResNet-18 与 MobileNetV3-Small 均以局部卷积
@@ -803,8 +803,8 @@ python scripts/summarize_results.py
 python scripts/make_figures.py
 ```
 
-单 run 产物：log.csv（逐 epoch）、best.pt（本地）、metrics_test.json、
-bn_gamma_stats.json、record.yaml。
+单 run 产物：log.csv（逐 epoch）、best.pt（本地）、last.pt（断点续训
+快照）、metrics_test.json、bn_gamma_stats.json、record.yaml。
 
 常见问题：timm 报 `No module named timm.layers` → 用 0.5.4 时需适配版
 import 路径（见 3.5）；MPS 崩溃 `arrayViewWithShape:strides:` → torch

@@ -10,7 +10,9 @@
 2. CIFAR100DataModule：统一划分（experiments/splits 索引锁定）+ 统一增强；
 3. build_model + 官方超参骨架优化器（AdamW）+ 每 epoch cosine 退火含 warmup
    （官方为逐步 timm cosine；本项目 engine 为每 epoch step() 契约，按 epoch 等价实现）；
-4. src.engine.fit：逐 epoch CSV 日志 + 最佳 checkpoint（val_loss 最低）；
+4. src.engine.fit：逐 epoch CSV 日志 + 最佳 checkpoint（val_loss 最低）
+   + 断点续训快照 last.pt（每 epoch 重写，training.resume 可恢复续训）
+   + 可选 patience 早停（training.patience，默认不启用）；
 5. 任一 epoch 出现非有限损失 → 立即中止并给出 BN γ 诊断提示（已知失稳现象，
    docs/model-design.md §6；正式 batch≥64 预期不发生，发生即需人工复核）；
 6. evaluate_model 测试集全量评估 → metrics_test.json；
@@ -231,13 +233,27 @@ def main() -> int:
     criterion = nn.CrossEntropyLoss(label_smoothing=label_smoothing)
 
     # ---- 训练 ----
+    resume_cfg = str(cfg["training"].get("resume") or "").strip()
+    resume_from = Path(resume_cfg) if resume_cfg else None
+    patience_cfg = cfg["training"].get("patience")
+    patience = int(patience_cfg) if patience_cfg is not None else None
     history = fit(model, train_loader, val_loader, criterion, optimizer, device,
                   epochs=epochs, scheduler=scheduler,
                   log_path=out_dir / "log.csv",
-                  best_ckpt_path=out_dir / "best.pt")
+                  best_ckpt_path=out_dir / "best.pt",
+                  last_ckpt_path=out_dir / "last.pt",
+                  resume_from=resume_from,
+                  patience=patience)
+    if not history:
+        raise RuntimeError(
+            f"resume 无剩余 epoch 可训练：快照已达到目标轮数 epochs={epochs}"
+            f"（resume_from={resume_from}）；如需继续训练请调大 --epochs")
     for record in history:
         _check_finite(record)  # 任一 epoch 非有限 → 中止（不静默继续烧机时）
     last = history[-1]
+    if last["epoch"] < epochs:
+        print(f"[早停] patience={patience}：val_loss 连续无刷新最佳，"
+              f"在 epoch{last['epoch']} 提前终止（目标 {epochs}）", flush=True)
     print(f"[训练完成] train_top1={last['train_top1']:.4f} val_top1={last['val_top1']:.4f}"
           f"  最佳 val_loss={min(h['val_loss'] for h in history):.4f}", flush=True)
 
@@ -293,7 +309,7 @@ def main() -> int:
             "command": " ".join(["python"] + sys.argv),
             "config_path": str(args.config),
             "started_at": datetime.now().isoformat(timespec="seconds"),
-            "outputs": ["log.csv", "best.pt", "metrics_test.json",
+            "outputs": ["log.csv", "best.pt", "last.pt", "metrics_test.json",
                         "bn_gamma_stats.json", "record.yaml"],
             "final_train_top1": last["train_top1"],
             "final_val_top1": last["val_top1"],
