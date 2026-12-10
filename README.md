@@ -44,8 +44,41 @@ efficientViM-reproduction/
 # 安装依赖
 pip install -r requirements.txt
 
-# 单元测试（模型构建、前向传播形状等）
+# 单元测试（模型构建、前向传播形状、训练/续训/早停组件等）
 pytest tests/
+```
+
+## 复现实验（训练命令）
+
+统一入口 `scripts/train_experiment.py`：一份 YAML → 训练 → 测试集评估 →
+实验记录自动落盘 `experiments/runs/<实验ID>/`（log.csv、best.pt、last.pt、
+metrics_test.json、bn_gamma_stats.json、record.yaml）。可选 `--seed` /
+`--epochs` / `--smoke`（合成数据秒级冒烟）覆盖配置；断点续训（指向某次
+运行的 `last.pt`）与早停分别经配置模板 `configs/experiment_template.yaml`
+的 `training.resume` / `training.patience` 启用（正式实验均未启用，
+固定预算 + val loss 选模）。
+
+```bash
+# 0) 单元/验收测试（模型逐位一致性、消融开关、训练组件）
+pytest tests/
+
+# 1) 主实验 9 组：3 份配置 × 3 种子（--seed 依次取 42/2024/2025）
+python scripts/train_experiment.py configs/efficientvim_m1.yaml --seed 42
+python scripts/train_experiment.py configs/baseline_resnet18.yaml --seed 42
+python scripts/train_experiment.py configs/baseline_mobilenetv3_small.yaml --seed 42
+
+# 2) HSM 消融 6 组：2 份配置 × 3 种子（与主实验唯一差异 = model.hsm_mode）
+python scripts/train_experiment.py configs/ablation_alpha_none.yaml --seed 42
+python scripts/train_experiment.py configs/ablation_beta_uniform.yaml --seed 42
+
+# 3) 评估产物（混淆矩阵/高置信错误样本；需本地 best.pt）
+python scripts/dump_eval_artifacts.py
+
+# 4) 复核、效率与汇总（汇总表全部现算，禁止手抄）
+python scripts/review_runs.py
+python scripts/check_efficiency.py
+python scripts/summarize_results.py
+python scripts/make_figures.py
 ```
 
 ## 实验计划
@@ -76,3 +109,24 @@ python scripts/make_figures.py           # → experiments/figures/*.png
 `efficientvim_m1` / `ablation_alpha_none` / `ablation_beta_uniform`），上述脚本会自动把它纳入汇总与出图。
 
 > 图表与表格均为英文标注（跨机器无中文字体依赖），中文图注写在报告正文中。
+
+## 已知问题与平台注意事项
+
+- **timm 必须 0.5.4**：官方代码 `import timm.layers`（需 timm ≥ 0.6.13）
+  与官方 requirements（pin 0.5.4）矛盾；本仓库 `src/models` 改 2 行
+  import 路径适配，`scripts/smoke_test.py` 以运行时别名垫片验证官方
+  原版代码可注册（未修改 `official/` 任何文件）。
+- **torch 固定 2.8.0**：torch 2.15 在 macOS 14.6 的 MPS 后端对转置非连续
+  3D matmul（HSMSSD 的 `x @ AB.transpose(-2,-1)` 模式）原生崩溃；
+  2.8.0 实测 6/6 探针通过。国内安装建议走镜像。
+- **num_workers**：Windows 开发机默认 0（configs 模板已固定）；Mac MPS
+  可调 2–4，调整后写入 record.yaml。
+- **batch ≥ 2**：train 模式 BatchNorm 在 1×1 空间特征上 batch=1 会崩溃
+  （EfficientViM stage3 输出空间 1×1），训练与评估均需 batch ≥ 2。
+- **显存峰值无 MPS API**：torch.mps 无等价 `max_memory_allocated`，
+  效率表显存列留空（平台硬限制）；延迟/吞吐数字见
+  `experiments/summary/efficiency_latency_mps.csv`。
+- **小批量预热失稳**：LayerScale 预热期 BN γ 梯度噪声大，小批量
+  （batch ≤ 4）+ 激进学习率下个别种子可失稳（官方模型已知现象，
+  docs/model-design.md §6）；正式 batch=64 未复现，训练脚本遇非有限
+  损失会立即中止并给出 BN γ 诊断。
