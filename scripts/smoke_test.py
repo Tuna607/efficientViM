@@ -104,7 +104,7 @@ def check_create_model():
     return f"构建成功, {n_params / 1e6:.2f}M 参数"
 
 
-# ---------------------------------------------------------------- 步骤 5/6
+# ---------------------------------------------------------------- 步骤 5/6/7
 def _forward_backward(model, device):
     import torch
     import torch.nn as nn
@@ -119,14 +119,44 @@ def _forward_backward(model, device):
     return f"out={tuple(out.shape)}, loss={loss.item():.4f}, {n_grad} 个参数有梯度"
 
 
-@step("5. CPU 前向 + 反向 (2,3,64,64)")
+@step("5. 逐 stage 前向尺寸（结构留痕）")
+def check_stage_shapes():
+    """逐模块 forward hook 记录输入/输出张量尺寸，作为模型结构留痕
+    （指导书实验记录"输出形状"；64×64 输入下 stem→stage1→stage2→stage3）。"""
+    import torch
+    from timm.models import create_model
+
+    model = create_model("EfficientViM_M1", num_classes=100).eval()
+    hooks, trace = [], []
+
+    def _record(tag, m):
+        def hook(_mod, inp, out):
+            o = out[0] if isinstance(out, tuple) else out
+            trace.append((tag, tuple(inp[0].shape), tuple(o.shape)))
+        hooks.append(m.register_forward_hook(hook))
+
+    _record("patch_embed (Stem)", model.patch_embed)
+    for i, st in enumerate(model.stages):
+        _record(f"stage{i + 1}", st)
+    with torch.no_grad():
+        out = model(torch.randn(2, 3, 64, 64))
+    for h in hooks:
+        h.remove()
+    for tag, si, so in trace:
+        print(f"    {tag:18s} {si} -> {so}")
+    assert out.shape == (2, 100), f"输出形状错误: {tuple(out.shape)}"
+    assert len(trace) == 4, f"应记录 stem+3 stage 共 4 条，实际 {len(trace)}"
+    return f"{len(trace)} 个模块已留痕"
+
+
+@step("6. CPU 前向 + 反向 (2,3,64,64)")
 def check_cpu():
     from timm.models import create_model
     model = create_model("EfficientViM_M1", num_classes=100).train()
     return _forward_backward(model, "cpu")
 
 
-@step("6. MPS 前向 + 反向 (2,3,64,64)")
+@step("7. MPS 前向 + 反向 (2,3,64,64)")
 def check_mps_forward():
     from timm.models import create_model
     import torch
@@ -144,8 +174,8 @@ def check_mps_forward():
     return detail
 
 
-# ---------------------------------------------------------------- 步骤 7/8
-@step("7. fvcore FLOPs 统计 (CPU)")
+# ---------------------------------------------------------------- 步骤 8/9
+@step("8. fvcore FLOPs 统计 (CPU)")
 def check_flops():
     """复刻官方 EfficientViM.flops() 逻辑但在 CPU 上执行(官方方法内部
     硬编码 model.cuda(), 在本机不可用; 统计结果与设备无关)."""
@@ -169,7 +199,7 @@ def check_flops():
     return f"{total / 1e6:.1f} MFLOPs"
 
 
-@step("8. timm 训练组件")
+@step("9. timm 训练组件")
 def check_timm_components():
     import torch
     from timm.data import Mixup, create_transform
@@ -203,8 +233,8 @@ def check_timm_components():
     return f"transform/Mixup/2×loss/EMA/cosine调度/accuracy/AverageMeter 全部构建并运行成功"
 
 
-# ---------------------------------------------------------------- 步骤 9
-@step("9. pytest 已有测试", critical=False)
+# ---------------------------------------------------------------- 步骤 10
+@step("10. pytest 已有测试", critical=False)
 def check_pytest():
     tests = sorted((PROJ / "tests").glob("test_*.py"))
     if not tests:
@@ -219,8 +249,8 @@ def check_pytest():
 def main():
     print(f"项目根目录: {PROJ}\n")
     for fn in (check_versions, check_mps, check_registry, check_create_model,
-               check_cpu, check_mps_forward, check_flops, check_timm_components,
-               check_pytest):
+               check_stage_shapes, check_cpu, check_mps_forward, check_flops,
+               check_timm_components, check_pytest):
         fn()
 
     failed = [r for r in RESULTS if r[1] == "FAIL"]

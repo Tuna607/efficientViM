@@ -25,12 +25,14 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import re
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import torch
 import torch.nn as nn
 import yaml
@@ -179,7 +181,12 @@ def main() -> int:
     out_dir = args.output_dir or (PROJECT_ROOT / "experiments" / "runs" / exp_id)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    # 指导书要求四类种子全设：PyTorch(/CUDA) + Python random + NumPy
     torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    random.seed(seed)
+    np.random.seed(seed)
     print(f"[实验] {exp_id}  seed={seed}  epochs={epochs}  device={device}"
           f"{'  (smoke)' if args.smoke else ''}", flush=True)
 

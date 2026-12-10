@@ -1,0 +1,147 @@
+项目根目录: /Users/shirly/Desktop/efficientViM/efficientViM-reproduction
+
+    python   : 3.11.18  (/Users/shirly/Desktop/efficientViM/efficientViM-reproduction/.venv/bin/python)
+    torch    : 2.8.0
+    torchvision: 0.23.0
+    numpy    : 1.25.0
+    timm     : 0.5.4
+[PASS] 1. 版本检查  -- 全部符合约定版本
+       (1.5s)
+
+    torch.mps 可用 API: ['current_allocated_memory', 'empty_cache', 'synchronize']
+[PASS] 2. MPS 可用性  -- MPS 后端可用; {'synchronize', 'empty_cache', 'current_allocated_memory'}
+       (0.1s)
+
+[PASS] 3. 官方模型注册（import models）  -- 官方代码直接 import 失败(timm.layers 不存在于 0.5.4)，经运行时别名垫片(timm.layers -> timm.models.layers，未修改任何文件)后注册成功；下一阶段 src/models 改 2 行 import 即可适配; 已注册: ['EfficientViM_M1', 'EfficientViM_M2', 'EfficientViM_M3', 'EfficientViM_M4']
+       (0.0s)
+
+    参数量: 5.81M
+[PASS] 4. create_model 构建 EfficientViM_M1  -- 构建成功, 5.81M 参数
+       (0.0s)
+
+    patch_embed (Stem) (2, 3, 64, 64) -> (2, 128, 4, 4)
+    stage1             (2, 128, 4, 4) -> (2, 192, 2, 2)
+    stage2             (2, 192, 2, 2) -> (2, 320, 1, 1)
+    stage3             (2, 320, 1, 1) -> (2, 320, 1, 1)
+[PASS] 5. 逐 stage 前向尺寸（结构留痕）  -- 4 个模块已留痕
+       (0.1s)
+
+[PASS] 6. CPU 前向 + 反向 (2,3,64,64)  -- out=(2, 100), loss=4.6444, 193 个参数有梯度
+       (0.4s)
+
+    [探测] adaptive_avg_pool1d on MPS: 原生支持
+[PASS] 7. MPS 前向 + 反向 (2,3,64,64)  -- out=(2, 100), loss=4.5969, 193 个参数有梯度
+       (0.8s)
+
+    FLOPs: 34.5 MFLOPs @ 64x64, 未覆盖算子: 无
+[PASS] 8. fvcore FLOPs 统计 (CPU)  -- 34.5 MFLOPs
+       (0.2s)
+
+[PASS] 9. timm 训练组件  -- transform/Mixup/2×loss/EMA/cosine调度/accuracy/AverageMeter 全部构建并运行成功
+       (0.0s)
+
+============================= test session starts ==============================
+platform darwin -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /Users/shirly/Desktop/efficientViM/efficientViM-reproduction/.venv/bin/python
+rootdir: /Users/shirly/Desktop/efficientViM/efficientViM-reproduction
+configfile: pytest.ini
+collecting ... collected 81 items
+
+tests/test_baselines.py::test_baseline_forward_shape[resnet18-32] PASSED [  1%]
+tests/test_baselines.py::test_baseline_forward_shape[resnet18-64] PASSED [  2%]
+tests/test_baselines.py::test_baseline_forward_shape[mobilenet_v3_small-32] PASSED [  3%]
+tests/test_baselines.py::test_baseline_forward_shape[mobilenet_v3_small-64] PASSED [  4%]
+tests/test_baselines.py::test_build_baseline_dispatch_equals_direct_builders PASSED [  6%]
+tests/test_baselines.py::test_build_baseline_unknown_name PASSED         [  7%]
+tests/test_baselines.py::test_resnet18_fc_replaced PASSED                [  8%]
+tests/test_baselines.py::test_mobilenet_v3_small_classifier_replaced PASSED [  9%]
+tests/test_baselines.py::test_parameter_counts_in_expected_ranges PASSED [ 11%]
+tests/test_baselines.py::test_eval_mode_and_device_move PASSED           [ 12%]
+tests/test_checkpoint.py::test_checkpoint_saved_with_agreed_fields PASSED [ 13%]
+tests/test_checkpoint.py::test_best_epoch_is_lowest_val_loss_down_then_up PASSED [ 14%]
+tests/test_checkpoint.py::test_checkpoint_not_overwritten_when_not_improved PASSED [ 16%]
+tests/test_checkpoint.py::test_state_dict_restores_params_and_outputs PASSED [ 17%]
+tests/test_checkpoint.py::test_no_ckpt_path_writes_nothing PASSED        [ 18%]
+tests/test_checkpoint.py::test_parent_dirs_created PASSED                [ 19%]
+tests/test_checkpoint.py::test_save_failure_wraps_error_with_epoch_and_path PASSED [ 20%]
+tests/test_checkpoint.py::test_failed_save_leaves_no_tmp_file PASSED     [ 22%]
+tests/test_data.py::test_stratified_split_sizes_and_disjoint PASSED      [ 23%]
+tests/test_data.py::test_stratified_split_deterministic PASSED           [ 24%]
+tests/test_data.py::test_stratified_split_every_class_has_val_sample PASSED [ 25%]
+tests/test_data.py::test_stratified_split_invalid_input PASSED           [ 27%]
+tests/test_data.py::test_split_save_load_roundtrip PASSED                [ 28%]
+tests/test_data.py::test_get_or_create_split_reuse_and_recreate PASSED   [ 29%]
+tests/test_data.py::test_get_or_create_split_seed_mismatch PASSED        [ 30%]
+tests/test_data.py::test_build_transforms_shapes PASSED                  [ 32%]
+tests/test_data.py::test_datamodule_loaders_shapes_and_labels PASSED     [ 33%]
+tests/test_data.py::test_datamodule_img_size_64 PASSED                   [ 34%]
+tests/test_data.py::test_datamodule_split_properties PASSED              [ 35%]
+tests/test_data.py::test_datamodule_train_and_val_disjoint PASSED        [ 37%]
+tests/test_efficientvim.py::test_t1_build_all_variants PASSED            [ 38%]
+tests/test_efficientvim.py::test_t1_invalid_model_name_raises PASSED     [ 39%]
+tests/test_efficientvim.py::test_t1_invalid_hsm_mode_raises PASSED       [ 40%]
+tests/test_efficientvim.py::test_t1_pretrained_rejected_for_efficientvim PASSED [ 41%]
+tests/test_efficientvim.py::test_t2_io_shapes[64] PASSED                 [ 43%]
+tests/test_efficientvim.py::test_t2_io_shapes[96] PASSED                 [ 44%]
+tests/test_efficientvim.py::test_t2_io_shapes[224] PASSED                [ 45%]
+tests/test_efficientvim.py::test_t3_cpu_forward_finite_and_deterministic PASSED [ 46%]
+tests/test_efficientvim.py::test_t4_mps_forward PASSED                   [ 48%]
+tests/test_efficientvim.py::test_t5_backward_grad_coverage PASSED        [ 49%]
+tests/test_efficientvim.py::test_t6_param_parity_with_official PASSED    [ 50%]
+tests/test_efficientvim.py::test_t7_equivalence_same_seed PASSED         [ 51%]
+tests/test_efficientvim.py::test_t8_save_load_roundtrip PASSED           [ 53%]
+tests/test_efficientvim.py::test_t9_cpu_mps_consistency PASSED           [ 54%]
+tests/test_efficientvim.py::test_t10_ablation_none PASSED                [ 55%]
+tests/test_efficientvim.py::test_t10_ablation_uniform_state PASSED       [ 56%]
+tests/test_efficientvim.py::test_t11_baselines PASSED                    [ 58%]
+tests/test_efficientvim.py::test_t11_baseline_rejects_hsm_mode PASSED    [ 59%]
+tests/test_efficientvim.py::test_t11_mobilenet_alias_delegates_to_build_baseline PASSED [ 60%]
+tests/test_engine.py::test_engine_train_updates_params PASSED            [ 61%]
+tests/test_engine.py::test_engine_train_loss_reasonable PASSED           [ 62%]
+tests/test_engine.py::test_engine_validate_freezes_params PASSED         [ 64%]
+tests/test_engine.py::test_engine_validate_metrics_reasonable PASSED     [ 65%]
+tests/test_engine.py::test_engine_model_agnostic PASSED                  [ 66%]
+tests/test_engine.py::test_engine_empty_loader_raises PASSED             [ 67%]
+tests/test_engine.py::test_engine_mps_train_and_validate PASSED          [ 69%]
+tests/test_fit.py::test_fit_completes_and_runs_both_phases_per_epoch PASSED [ 70%]
+tests/test_fit.py::test_fit_without_scheduler_keeps_lr_constant PASSED   [ 71%]
+tests/test_fit.py::test_fit_step_scheduler_updates_lr PASSED             [ 72%]
+tests/test_fit.py::test_fit_reduce_lr_on_plateau_step_called_with_val_loss PASSED [ 74%]
+tests/test_fit.py::test_fit_mps_multi_epoch PASSED                       [ 75%]
+tests/test_fit.py::test_stability_aggressive_corner_documents_bn_gamma_explosion PASSED [ 76%]
+tests/test_fit.py::test_stability_same_lr_larger_batch_is_stable PASSED  [ 77%]
+tests/test_fit_log.py::test_log_row_count_and_fields PASSED              [ 79%]
+tests/test_fit_log.py::test_log_learning_rate_matches_history PASSED     [ 80%]
+tests/test_fit_log.py::test_log_csv_roundtrip_and_times PASSED           [ 81%]
+tests/test_fit_log.py::test_log_same_path_appends_with_single_header PASSED [ 82%]
+tests/test_fit_log.py::test_log_write_failure_raises_clear_error PASSED  [ 83%]
+tests/test_metrics.py::test_accuracy_top1_and_topk PASSED                [ 85%]
+tests/test_metrics.py::test_per_class_accuracy PASSED                    [ 86%]
+tests/test_metrics.py::test_confusion_matrix PASSED                      [ 87%]
+tests/test_metrics.py::test_error_cases_contents_and_order PASSED        [ 88%]
+tests/test_metrics.py::test_error_cases_sorted_by_confidence PASSED      [ 90%]
+tests/test_metrics.py::test_input_validation PASSED                      [ 91%]
+tests/test_metrics.py::test_accumulator_matches_single_batch PASSED      [ 92%]
+tests/test_metrics.py::test_accumulator_reset_and_empty PASSED           [ 93%]
+tests/test_metrics.py::test_accumulator_class_count_mismatch PASSED      [ 95%]
+tests/test_metrics.py::test_evaluate_model_basic PASSED                  [ 96%]
+tests/test_metrics.py::test_evaluate_model_tuple_output PASSED           [ 97%]
+tests/test_metrics.py::test_evaluate_model_keep_predictions PASSED       [ 98%]
+tests/test_metrics.py::test_evaluate_model_top_k_errors_cap PASSED       [100%]
+
+======================== 81 passed in 84.48s (0:01:24) =========================
+[PASS] 10. pytest 已有测试  -- 运行 8 个测试文件
+       (84.6s)
+
+============================================================
+  ✓ 1. 版本检查
+  ✓ 2. MPS 可用性
+  ✓ 3. 官方模型注册（import models）
+  ✓ 4. create_model 构建 EfficientViM_M1
+  ✓ 5. 逐 stage 前向尺寸（结构留痕）
+  ✓ 6. CPU 前向 + 反向 (2,3,64,64)
+  ✓ 7. MPS 前向 + 反向 (2,3,64,64)
+  ✓ 8. fvcore FLOPs 统计 (CPU)
+  ✓ 9. timm 训练组件
+  ✓ 10. pytest 已有测试
+============================================================
+结果: 全部关键步骤通过 (0 个非关键失败)
