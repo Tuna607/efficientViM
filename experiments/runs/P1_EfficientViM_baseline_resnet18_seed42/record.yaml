@@ -2,7 +2,12 @@ experiment:
   id: P1_EfficientViM_baseline_resnet18_seed42
   question: ResNet-18 在统一划分/统一增强/三种子下的 Top-1 与训练成本是多少？
   change: 无（基线）
-  status: planned
+  status: completed
+  judgment: |
+    支持 H1 的对照侧（三模型最高）：test Top-1 = 54.47±0.68%（3 种子），高于 EfficientViM-M1 +4.60 pp；
+    代价是 11.23 M 参数与 296.2 MFLOPs（约 EfficientViM-M1 的 1.9× 与 4.3×）。即精度优势来自容量而非结构效率。
+  next: |
+    作为精度上界基线保留，不参与消融；若补强增强重跑，三模型须同配方同轮数一起重跑，否则跨实验不可比。
   notes: ''
 model:
   name: resnet18

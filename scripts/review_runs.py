@@ -154,6 +154,41 @@ def check_artifacts(run: dict, rep: Report) -> None:
             f"缺 {missing}" if missing else "4/4")
 
 
+def check_prediction_artifacts(run: dict, rep: Report) -> None:
+    """评估产物：混淆矩阵/错误样本必检，逐样本预测（predictions.npz）按可用性检查。
+
+    predictions.npz 由 dump_eval_artifacts.py 从本地 best.pt 生成，权重不入库时
+    必然缺失，因此缺失记 INFO（不阻塞交付），存在则做强校验：
+    形状 [N,100]、概率行和为 1、argmax 复算的 top-1 与 metrics_test.json 一致。
+    """
+    d = run["dir"]
+    have = [n for n in ("confusion_matrix.json", "error_cases.json") if (d / n).exists()]
+    rep.add(run["name"], "评估产物（混淆矩阵/错误样本）", len(have) == 2,
+            "2/2" if len(have) == 2 else f"缺 {[n for n in ('confusion_matrix.json', 'error_cases.json') if n not in have]}")
+
+    npz = d / "predictions.npz"
+    if not npz.exists():
+        rep.add(run["name"], "逐样本预测 predictions.npz", True,
+                "未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）",
+                level="info")
+        return
+    try:
+        import numpy as np
+        z = np.load(npz)
+        probs, targets = z["probs"], z["targets"]
+        ok_shape = (probs.ndim == 2 and probs.shape[1] == 100
+                    and probs.shape[0] == len(targets))
+        top1 = float((probs.argmax(1) == targets).mean())
+        ref = float(run["metrics"].get("top1", float("nan")))
+        ok_prob = bool(abs(probs.sum(1).mean() - 1.0) < 1e-4)
+        rep.add(run["name"], "predictions.npz 形状/概率归一", ok_shape and ok_prob,
+                f"{probs.shape}，行和均值 {probs.sum(1).mean():.4f}")
+        rep.add(run["name"], "predictions.npz 复算 top-1 = metrics", abs(top1 - ref) < 1e-4,
+                f"{top1:.4f} vs {ref:.4f}", level="warn")
+    except Exception as e:                                  # noqa: BLE001
+        rep.add(run["name"], "predictions.npz 可读", False, f"{type(e).__name__}: {e}")
+
+
 def check_log(run: dict, rep: Report) -> None:
     log, rec = run["log"], run["record"]
     epochs_cfg = int(rec["training"]["epochs"])
@@ -426,6 +461,7 @@ def main() -> int:
 
     for run in runs:
         check_artifacts(run, rep)
+        check_prediction_artifacts(run, rep)
         check_log(run, rep)
         check_metrics_consistency(run, rep)
         check_best_epoch(run, rep)

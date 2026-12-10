@@ -17,3 +17,8 @@ experiments/
 1. 每个实验 = 一个 `<实验编号>` 目录，含配置副本、完整命令、日志、原始指标。
 2. 主表由汇总脚本从原始结果生成，禁止手工抄写均值。
 3. 原始结果与汇总结果分开存放。
+4. 每次实验的 `record.yaml` 必须含 `judgment`（支持/不支持哪个假设）与 `next`（下一步），
+   `status` 只能是 `planned` / `completed`；批量补写用 `scripts/fill_record_judgment.py`（文字由产物现算）。
+5. 逐样本预测 `predictions.npz` **必须入库**（每组约 0.3–0.6 MB，是校准/分位分析唯一的原始数据源），
+   已由 `.gitignore` 白名单放行；生成命令 `scripts/dump_eval_artifacts.py`（需本地 `best.pt`）。
+   权重 `best.pt` / `last.pt` 仍不入库。

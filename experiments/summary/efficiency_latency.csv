@@ -1,16 +1,16 @@
-display,key,device,img_size,batch_size,latency_ms_median,latency_ms_mean,latency_ms_std,throughput_img_s,peak_mem_MB,warmup,reps
-ResNet-18,resnet18:-,cpu,64,1,7.7089001424610615,7.800601990893483,1.0117836151185962,129.7201911452897,,20,50
-ResNet-18,resnet18:-,cpu,64,16,59.013249818235636,58.89417393133044,4.271568932932764,271.12555314748744,,20,50
-ResNet-18,resnet18:-,cpu,64,64,226.35610005818307,226.74995196051896,10.939887319939913,282.7403369449699,,20,50
-MobileNetV3-Small,mobilenetv3:-,cpu,64,1,7.3490499053150415,7.903756042942405,3.3081410734694634,136.0720110604735,,20,50
-MobileNetV3-Small,mobilenetv3:-,cpu,64,16,15.866149915382266,16.400068011134863,3.725072299743656,1008.4362044561275,,20,50
-MobileNetV3-Small,mobilenetv3:-,cpu,64,64,30.331650050356984,31.80605405010283,6.993706173599871,2110.0072001934086,,20,50
-EfficientViM-M1 (hsm),efficientvim:hsm,cpu,64,1,12.04894995316863,13.597553996369243,3.4589335043988156,82.99478410042032,,20,50
-EfficientViM-M1 (hsm),efficientvim:hsm,cpu,64,16,37.86444989964366,39.134557992219925,7.294690425069353,422.55994851124393,,20,50
-EfficientViM-M1 (hsm),efficientvim:hsm,cpu,64,64,89.4077499397099,91.38156997039914,9.637832095340006,715.8216154992934,,20,50
-EfficientViM-M1 (α: no HSM),efficientvim:none,cpu,64,1,8.087949827313423,8.998905941843987,2.3684783780598466,123.6407274217934,,20,50
-EfficientViM-M1 (α: no HSM),efficientvim:none,cpu,64,16,22.189250215888023,23.330798037350178,5.738997089650241,721.0698804299221,,20,50
-EfficientViM-M1 (α: no HSM),efficientvim:none,cpu,64,64,47.45099972933531,48.87430999428034,7.959279236646463,1348.759780933208,,20,50
-EfficientViM-M1 (β: uniform state),efficientvim:uniform_state,cpu,64,1,11.809449875727296,13.1850899849087,3.431531699167219,84.67794948309682,,20,50
-EfficientViM-M1 (β: uniform state),efficientvim:uniform_state,cpu,64,16,36.379450000822544,36.29466202110052,5.220912299657534,439.80873816504203,,20,50
-EfficientViM-M1 (β: uniform state),efficientvim:uniform_state,cpu,64,64,76.17364986799657,78.48993203602731,10.069428455787014,840.1855511834784,,20,50
+display,key,device,img_size,batch_size,latency_ms_median,latency_ms_mean,latency_ms_std,latency_ms_range,run_spread_ms,throughput_img_s,peak_mem_MB,warmup,reps,repeat,process_runs
+ResNet-18,resnet18:-,cpu,64,1,5.451,5.571,0.815,0.544,0.161,183.5,,50,50,3,3
+ResNet-18,resnet18:-,cpu,64,16,32.94,35.527,4.141,1.344,8.879,485.7,,50,50,3,3
+ResNet-18,resnet18:-,cpu,64,64,144.22,145.052,11.62,3.464,2.286,443.8,,50,50,3,3
+MobileNetV3-Small,mobilenetv3:-,cpu,64,1,4.393,4.481,0.815,0.609,0.223,227.6,,50,50,3,3
+MobileNetV3-Small,mobilenetv3:-,cpu,64,16,10.841,10.74,1.197,0.483,0.445,1475.9,,50,50,3,3
+MobileNetV3-Small,mobilenetv3:-,cpu,64,64,20.454,20.316,2.291,1.021,1.752,3129.0,,50,50,3,3
+EfficientViM-M1 (hsm),efficientvim:hsm,cpu,64,1,10.566,10.738,1.119,0.57,0.487,94.6,,50,50,3,3
+EfficientViM-M1 (hsm),efficientvim:hsm,cpu,64,16,27.325,27.524,2.138,0.792,0.931,585.5,,50,50,3,3
+EfficientViM-M1 (hsm),efficientvim:hsm,cpu,64,64,63.343,63.401,5.461,2.101,0.193,1010.4,,50,50,3,3
+EfficientViM-M1 (α: no HSM),efficientvim:none,cpu,64,1,6.772,6.851,0.897,0.095,0.138,147.7,,50,50,3,3
+EfficientViM-M1 (α: no HSM),efficientvim:none,cpu,64,16,16.049,16.309,1.837,0.761,0.273,997.0,,50,50,3,3
+EfficientViM-M1 (α: no HSM),efficientvim:none,cpu,64,64,33.762,33.759,3.189,1.575,0.645,1895.6,,50,50,3,3
+EfficientViM-M1 (β: uniform state),efficientvim:uniform_state,cpu,64,1,10.099,10.072,1.036,0.129,0.133,99.0,,50,50,3,3
+EfficientViM-M1 (β: uniform state),efficientvim:uniform_state,cpu,64,16,25.424,25.681,2.395,0.711,0.767,629.3,,50,50,3,3
+EfficientViM-M1 (β: uniform state),efficientvim:uniform_state,cpu,64,64,51.992,52.397,4.621,1.879,0.967,1231.0,,50,50,3,3

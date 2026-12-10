@@ -1,5 +1,7 @@
 run,check,status,detail
 P1_EfficientViM_ablation_alpha_none_seed2024,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_alpha_none_seed2024,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_ablation_alpha_none_seed2024,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_ablation_alpha_none_seed2024,log 行数=配置 epochs,PASS,100 vs 100
 P1_EfficientViM_ablation_alpha_none_seed2024,epoch 连续 1..N,PASS,1..100
 P1_EfficientViM_ablation_alpha_none_seed2024,指标无 NaN/inf,PASS,
@@ -16,6 +18,8 @@ P1_EfficientViM_ablation_alpha_none_seed2024,BN γ 存在负值通道（合法�
 P1_EfficientViM_ablation_alpha_none_seed2024,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
 P1_EfficientViM_ablation_alpha_none_seed2024,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_ablation_alpha_none_seed2025,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_alpha_none_seed2025,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_ablation_alpha_none_seed2025,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_ablation_alpha_none_seed2025,log 行数=配置 epochs,PASS,100 vs 100
 P1_EfficientViM_ablation_alpha_none_seed2025,epoch 连续 1..N,PASS,1..100
 P1_EfficientViM_ablation_alpha_none_seed2025,指标无 NaN/inf,PASS,
@@ -32,6 +36,8 @@ P1_EfficientViM_ablation_alpha_none_seed2025,BN γ 存在负值通道（合法�
 P1_EfficientViM_ablation_alpha_none_seed2025,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
 P1_EfficientViM_ablation_alpha_none_seed2025,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_ablation_alpha_none_seed42,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_alpha_none_seed42,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_ablation_alpha_none_seed42,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_ablation_alpha_none_seed42,log 行数=配置 epochs,PASS,100 vs 100
 P1_EfficientViM_ablation_alpha_none_seed42,epoch 连续 1..N,PASS,1..100
 P1_EfficientViM_ablation_alpha_none_seed42,指标无 NaN/inf,PASS,
@@ -48,6 +54,8 @@ P1_EfficientViM_ablation_alpha_none_seed42,BN γ 存在负值通道（合法，�
 P1_EfficientViM_ablation_alpha_none_seed42,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
 P1_EfficientViM_ablation_alpha_none_seed42,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_ablation_beta_uniform_seed2024,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_beta_uniform_seed2024,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_ablation_beta_uniform_seed2024,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_ablation_beta_uniform_seed2024,log 行数=配置 epochs,PASS,100 vs 100
 P1_EfficientViM_ablation_beta_uniform_seed2024,epoch 连续 1..N,PASS,1..100
 P1_EfficientViM_ablation_beta_uniform_seed2024,指标无 NaN/inf,PASS,
@@ -64,6 +72,8 @@ P1_EfficientViM_ablation_beta_uniform_seed2024,BN γ 存在负值通道（合法
 P1_EfficientViM_ablation_beta_uniform_seed2024,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
 P1_EfficientViM_ablation_beta_uniform_seed2024,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_ablation_beta_uniform_seed2025,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_beta_uniform_seed2025,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_ablation_beta_uniform_seed2025,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_ablation_beta_uniform_seed2025,log 行数=配置 epochs,PASS,100 vs 100
 P1_EfficientViM_ablation_beta_uniform_seed2025,epoch 连续 1..N,PASS,1..100
 P1_EfficientViM_ablation_beta_uniform_seed2025,指标无 NaN/inf,PASS,
@@ -80,6 +90,8 @@ P1_EfficientViM_ablation_beta_uniform_seed2025,BN γ 存在负值通道（合法
 P1_EfficientViM_ablation_beta_uniform_seed2025,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
 P1_EfficientViM_ablation_beta_uniform_seed2025,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_ablation_beta_uniform_seed42,产物齐全,PASS,4/4
+P1_EfficientViM_ablation_beta_uniform_seed42,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_ablation_beta_uniform_seed42,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_ablation_beta_uniform_seed42,log 行数=配置 epochs,PASS,100 vs 100
 P1_EfficientViM_ablation_beta_uniform_seed42,epoch 连续 1..N,PASS,1..100
 P1_EfficientViM_ablation_beta_uniform_seed42,指标无 NaN/inf,PASS,
@@ -96,6 +108,8 @@ P1_EfficientViM_ablation_beta_uniform_seed42,BN γ 存在负值通道（合法�
 P1_EfficientViM_ablation_beta_uniform_seed42,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
 P1_EfficientViM_ablation_beta_uniform_seed42,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_baseline_mobilenetv3_seed2024,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_mobilenetv3_seed2024,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_baseline_mobilenetv3_seed2024,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_baseline_mobilenetv3_seed2024,log 行数=配置 epochs,PASS,150 vs 150
 P1_EfficientViM_baseline_mobilenetv3_seed2024,epoch 连续 1..N,PASS,1..150
 P1_EfficientViM_baseline_mobilenetv3_seed2024,指标无 NaN/inf,PASS,
@@ -112,6 +126,8 @@ P1_EfficientViM_baseline_mobilenetv3_seed2024,BN γ 存在负值通道（合法�
 P1_EfficientViM_baseline_mobilenetv3_seed2024,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
 P1_EfficientViM_baseline_mobilenetv3_seed2024,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_baseline_mobilenetv3_seed2025,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_mobilenetv3_seed2025,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_baseline_mobilenetv3_seed2025,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_baseline_mobilenetv3_seed2025,log 行数=配置 epochs,PASS,150 vs 150
 P1_EfficientViM_baseline_mobilenetv3_seed2025,epoch 连续 1..N,PASS,1..150
 P1_EfficientViM_baseline_mobilenetv3_seed2025,指标无 NaN/inf,PASS,
@@ -128,6 +144,8 @@ P1_EfficientViM_baseline_mobilenetv3_seed2025,BN γ 存在负值通道（合法�
 P1_EfficientViM_baseline_mobilenetv3_seed2025,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
 P1_EfficientViM_baseline_mobilenetv3_seed2025,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_baseline_mobilenetv3_seed42,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_mobilenetv3_seed42,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_baseline_mobilenetv3_seed42,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_baseline_mobilenetv3_seed42,log 行数=配置 epochs,PASS,150 vs 150
 P1_EfficientViM_baseline_mobilenetv3_seed42,epoch 连续 1..N,PASS,1..150
 P1_EfficientViM_baseline_mobilenetv3_seed42,指标无 NaN/inf,PASS,
@@ -144,6 +162,8 @@ P1_EfficientViM_baseline_mobilenetv3_seed42,BN γ 存在负值通道（合法，
 P1_EfficientViM_baseline_mobilenetv3_seed42,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
 P1_EfficientViM_baseline_mobilenetv3_seed42,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_baseline_resnet18_seed2024,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_resnet18_seed2024,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_baseline_resnet18_seed2024,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_baseline_resnet18_seed2024,log 行数=配置 epochs,PASS,150 vs 150
 P1_EfficientViM_baseline_resnet18_seed2024,epoch 连续 1..N,PASS,1..150
 P1_EfficientViM_baseline_resnet18_seed2024,指标无 NaN/inf,PASS,
@@ -160,6 +180,8 @@ P1_EfficientViM_baseline_resnet18_seed2024,BN γ 存在负值通道（合法，�
 P1_EfficientViM_baseline_resnet18_seed2024,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
 P1_EfficientViM_baseline_resnet18_seed2024,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_baseline_resnet18_seed2025,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_resnet18_seed2025,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_baseline_resnet18_seed2025,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_baseline_resnet18_seed2025,log 行数=配置 epochs,PASS,150 vs 150
 P1_EfficientViM_baseline_resnet18_seed2025,epoch 连续 1..N,PASS,1..150
 P1_EfficientViM_baseline_resnet18_seed2025,指标无 NaN/inf,PASS,
@@ -176,6 +198,8 @@ P1_EfficientViM_baseline_resnet18_seed2025,BN γ 存在负值通道（合法，�
 P1_EfficientViM_baseline_resnet18_seed2025,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
 P1_EfficientViM_baseline_resnet18_seed2025,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_baseline_resnet18_seed42,产物齐全,PASS,4/4
+P1_EfficientViM_baseline_resnet18_seed42,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_baseline_resnet18_seed42,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_baseline_resnet18_seed42,log 行数=配置 epochs,PASS,150 vs 150
 P1_EfficientViM_baseline_resnet18_seed42,epoch 连续 1..N,PASS,1..150
 P1_EfficientViM_baseline_resnet18_seed42,指标无 NaN/inf,PASS,
@@ -192,6 +216,8 @@ P1_EfficientViM_baseline_resnet18_seed42,BN γ 存在负值通道（合法，记
 P1_EfficientViM_baseline_resnet18_seed42,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=1.00e-06(期望1.00e-06) peak=1.00e-03@6ep last=5.01e-05(期望5.00e-05)
 P1_EfficientViM_baseline_resnet18_seed42,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_efficientvim_m1_seed2024,产物齐全,PASS,4/4
+P1_EfficientViM_efficientvim_m1_seed2024,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_efficientvim_m1_seed2024,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_efficientvim_m1_seed2024,log 行数=配置 epochs,PASS,100 vs 100
 P1_EfficientViM_efficientvim_m1_seed2024,epoch 连续 1..N,PASS,1..100
 P1_EfficientViM_efficientvim_m1_seed2024,指标无 NaN/inf,PASS,
@@ -208,6 +234,8 @@ P1_EfficientViM_efficientvim_m1_seed2024,BN γ 存在负值通道（合法，记
 P1_EfficientViM_efficientvim_m1_seed2024,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
 P1_EfficientViM_efficientvim_m1_seed2024,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_efficientvim_m1_seed2025,产物齐全,PASS,4/4
+P1_EfficientViM_efficientvim_m1_seed2025,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_efficientvim_m1_seed2025,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_efficientvim_m1_seed2025,log 行数=配置 epochs,PASS,100 vs 100
 P1_EfficientViM_efficientvim_m1_seed2025,epoch 连续 1..N,PASS,1..100
 P1_EfficientViM_efficientvim_m1_seed2025,指标无 NaN/inf,PASS,
@@ -224,6 +252,8 @@ P1_EfficientViM_efficientvim_m1_seed2025,BN γ 存在负值通道（合法，记
 P1_EfficientViM_efficientvim_m1_seed2025,LR 调度：warmup 起点/峰值/末端符合配方,PASS,lr0=2.00e-06(期望2.00e-06) peak=2.00e-03@6ep last=2.05e-05(期望2.00e-05)
 P1_EfficientViM_efficientvim_m1_seed2025,warmup 后 cosine 单调不增,PASS,峰值 epoch6→末轮
 P1_EfficientViM_efficientvim_m1_seed42,产物齐全,PASS,4/4
+P1_EfficientViM_efficientvim_m1_seed42,评估产物（混淆矩阵/错误样本）,PASS,2/2
+P1_EfficientViM_efficientvim_m1_seed42,逐样本预测 predictions.npz,PASS,未生成（需本地 best.pt，跑 scripts/dump_eval_artifacts.py 后入库）
 P1_EfficientViM_efficientvim_m1_seed42,log 行数=配置 epochs,PASS,100 vs 100
 P1_EfficientViM_efficientvim_m1_seed42,epoch 连续 1..N,PASS,1..100
 P1_EfficientViM_efficientvim_m1_seed42,指标无 NaN/inf,PASS,

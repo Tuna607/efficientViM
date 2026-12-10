@@ -6,10 +6,12 @@
 - FLOPs：`torch.utils.flop_counter.FlopCounterMode` 单张前向统计，口径为 2×MAC
   （与 fvcore/thop 一致，conv/matmul/bmm/sdpa 计入；官方 model.flops() 硬编码
   cuda，MPS/CPU 机器不可用，故在此自实现，见交接文档 §3.7）；
-- 延迟：预热 `--warmup` 次（默认 20）后测 `--reps` 次（默认 50），取中位数与均值，
-  每次前向之间不做设备同步的补偿（CPU/MPS 上以 time.perf_counter 计时）；
-- 显存峰值：本机无 GPU，`peak_mem_MB` 仅在 CUDA 下给出（torch.cuda.max_memory_allocated），
-  其余设备留空并由训练机器补测（交接文档 §5-B6）。
+- 延迟：预热 `--warmup` 次（默认 50，指导书建议 50–100）后测 `--reps` 次（默认 50），
+  取中位数与均值；`--repeat N` 把整轮测量重复 N 次并取各轮中位数的中位数，
+  同时记录轮间极差（CPU 桌面机单轮漂移可达 ±30%，正式数字用 `--repeat 3`）；
+- 显存峰值：`peak_mem_MB` 仅在 CUDA 下给出（torch.cuda.max_memory_allocated）；
+  MPS 无对应 API（平台硬限制）。`--mem-proxy` 在 CPU 上用 psutil 记录进程 RSS
+  在推理期间的峰值增量，作为"谁更吃内存"的**相对代理**，不可当显存绝对值引用。
 
 输出（experiments/summary/）：
     efficiency_params_flops.json   参数量/FLOPs（summarize_results.py 会回填 FLOPs 列）
@@ -80,28 +82,74 @@ def count_flops(model: nn.Module, img_size: int, device: torch.device) -> Option
 
 
 def measure_latency(model: nn.Module, img_size: int, device: torch.device,
-                    batch_size: int, warmup: int, reps: int) -> Dict[str, float]:
-    """固定 batch 的推理延迟（ms/次前向）与吞吐（img/s）。"""
+                    batch_size: int, warmup: int, reps: int,
+                    repeat: int = 1) -> Dict[str, float]:
+    """固定 batch 的推理延迟（ms/次前向）与吞吐（img/s）。
+
+    repeat > 1 时整轮测量重复 repeat 次，取各轮中位数的中位数作为最终值，
+    并把轮间极差记入 latency_ms_range。原因：Windows 桌面机受后台进程/降频影响，
+    单轮中位数在相邻两次运行间可漂移 ±30%（实测 EfficientViM 11.77～19.01 ms），
+    单次结果不足以支撑报告结论；多轮重复是可复现的最低要求。
+    """
     model.eval()
     x = torch.randn(batch_size, 3, img_size, img_size, device=device)
+    all_times: List[float] = []
+    per_repeat_med: List[float] = []
     with torch.no_grad():
         for _ in range(warmup):                      # 预热：触发算子选择/缓存
             model(x)
         _sync(device)
-        times: List[float] = []
-        for _ in range(reps):
-            t0 = time.perf_counter()
-            model(x)
-            _sync(device)
-            times.append((time.perf_counter() - t0) * 1000.0)
-    med_ms = statistics.median(times)
+        for _ in range(max(1, repeat)):
+            times: List[float] = []
+            for _ in range(reps):
+                t0 = time.perf_counter()
+                model(x)
+                _sync(device)
+                times.append((time.perf_counter() - t0) * 1000.0)
+            all_times.extend(times)
+            per_repeat_med.append(statistics.median(times))
+    med_ms = statistics.median(per_repeat_med)
     return {
         "batch_size": batch_size,
         "latency_ms_median": med_ms,
-        "latency_ms_mean": statistics.fmean(times),
-        "latency_ms_std": statistics.stdev(times) if len(times) > 1 else 0.0,
+        "latency_ms_mean": statistics.fmean(all_times),
+        "latency_ms_std": statistics.stdev(all_times) if len(all_times) > 1 else 0.0,
+        "latency_ms_range": (max(per_repeat_med) - min(per_repeat_med))
+                            if len(per_repeat_med) > 1 else 0.0,
         "throughput_img_s": batch_size / (med_ms / 1000.0),
+        "repeat": max(1, repeat),
     }
+
+
+def peak_rss_mb(model: nn.Module, img_size: int, batch_size: int,
+                reps: int = 20) -> Optional[float]:
+    """CPU 侧"峰值内存"代理：进程 RSS 在推理期间的增量（MB）。
+
+    显存峰值在 MPS 上无 API（torch.mps 无 max_memory_allocated），CUDA 机器才能
+    直接读。作为替代，在 CPU 上测同一进程推理前后 RSS 的峰值增量：口径是
+    "激活值 + 输入张量的峰值占用"，与显存语义接近但不含 allocator 碎片与显存池，
+    只能作为相对比较（谁更吃内存），不能当成显存绝对值写进报告。
+    """
+    try:
+        import os
+        import psutil
+    except ImportError:
+        return None
+    proc = psutil.Process(os.getpid())
+    model.eval()                     # 必须 eval：train 模式 batch=1 在 1×1 特征上 BN 会崩（README 已知问题）
+    x = torch.randn(batch_size, 3, img_size, img_size)
+    # 基线必须在**第一次前向之前**采样：PyTorch 的 CPU 分配器会复用已释放的块，
+    # 若在预热之后再取基线，推理期间的增量会被算成 0（实测踩过）。
+    base = proc.memory_info().rss
+    peak = base
+    with torch.no_grad():
+        for _ in range(3):                           # 预热，同时完成首轮分配
+            model(x)
+            peak = max(peak, proc.memory_info().rss)
+        for _ in range(max(1, reps)):
+            model(x)
+            peak = max(peak, proc.memory_info().rss)
+    return (peak - base) / 1024 ** 2
 
 
 def peak_mem_mb(device: torch.device) -> Optional[float]:
@@ -124,8 +172,13 @@ def main() -> int:
     ap.add_argument("--latency", action="store_true", help="追加延迟/吞吐测量")
     ap.add_argument("--batches", type=int, nargs="+", default=[1, 16, 64],
                     help="延迟测的 batch 列表（batch-1 = H3 关心的单图延迟）")
-    ap.add_argument("--warmup", type=int, default=20)
+    ap.add_argument("--warmup", type=int, default=50,
+                    help="预热次数（默认 50，与报告 4.5 节声明的口径一致；指导书建议 50–100）")
     ap.add_argument("--reps", type=int, default=50)
+    ap.add_argument("--repeat", type=int, default=1,
+                    help="整轮测量重复次数，取各轮中位数的中位数（抖动大时用 3）")
+    ap.add_argument("--mem-proxy", action="store_true",
+                    help="追加 CPU 进程 RSS 峰值增量（显存峰值的代理口径，仅相对可比）")
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     args = ap.parse_args()
 
@@ -165,13 +218,37 @@ def main() -> int:
     flops_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[写出] {flops_path}")
 
+    if args.mem_proxy:
+        if device.type != "cpu":
+            print("[跳过] --mem-proxy 仅实现 CPU 侧（进程 RSS）；CUDA 请直接用 peak_mem_MB")
+        else:
+            import csv
+            mem_rows = []
+            for spec in SPECS:
+                model = build_model(num_classes=100, **spec["build"]).to(device)
+                mb = peak_rss_mb(model, args.img_size, 1)
+                mem_rows.append({"display": spec["display"], "key": spec["key"],
+                                 "device": str(device), "img_size": args.img_size,
+                                 "batch_size": 1,
+                                 "mem_proxy_MB": round(mb, 1) if mb is not None else "",
+                                 "note": "进程 RSS 峰值增量（激活值口径，非显存绝对值）"})
+                print(f"  {spec['display']:38s} RSS 峰值增量="
+                      f"{mb:.1f} MB（CPU 代理口径，batch=1）", flush=True)
+                del model
+            mem_path = args.out_dir / "efficiency_mem_proxy.csv"
+            with mem_path.open("w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=list(mem_rows[0].keys()))
+                w.writeheader()
+                w.writerows(mem_rows)
+            print(f"[写出] {mem_path}")
+
     if args.latency:
         rows = []
         for spec in SPECS:
             model = build_model(num_classes=100, **spec["build"]).to(device)
             for bs in args.batches:
                 stat = measure_latency(model, args.img_size, device, bs,
-                                       args.warmup, args.reps)
+                                       args.warmup, args.reps, args.repeat)
                 stat.update({"display": spec["display"], "key": spec["key"],
                              "device": str(device), "img_size": args.img_size,
                              "warmup": args.warmup, "reps": args.reps,
@@ -179,12 +256,15 @@ def main() -> int:
                 rows.append(stat)
                 print(f"  {spec['display']:38s} bs={bs:3d}  "
                       f"median={stat['latency_ms_median']:8.2f}ms  "
-                      f"throughput={stat['throughput_img_s']:8.1f} img/s", flush=True)
+                      f"throughput={stat['throughput_img_s']:8.1f} img/s"
+                      + (f"  轮间极差={stat['latency_ms_range']:.2f}ms"
+                         if args.repeat > 1 else ""), flush=True)
             del model
         csv_path = args.out_dir / "efficiency_latency.csv"
         fields = ["display", "key", "device", "img_size", "batch_size",
                   "latency_ms_median", "latency_ms_mean", "latency_ms_std",
-                  "throughput_img_s", "peak_mem_MB", "warmup", "reps"]
+                  "latency_ms_range", "throughput_img_s", "peak_mem_MB",
+                  "warmup", "reps", "repeat"]
         import csv
         with csv_path.open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")

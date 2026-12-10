@@ -2,7 +2,15 @@ experiment:
   id: P1_EfficientViM_efficientvim_m1_seed42
   question: EfficientViM-M1（从零训练）在统一划分/统一增强/三种子下的 Top-1 与训练成本是多少？相对两个卷积基线的差距？
   change: 无（主模型基线）
-  status: planned
+  status: completed
+  judgment: |
+    不支持 H1：test Top-1 = 49.87±0.60%（3 种子），低于 ResNet-18 4.60 pp；
+    但参数量仅为 ResNet-18 的 52%（5.81 M vs 11.23 M），FLOPs 仅 23%（68.5 M vs 296.2 M）。故 H1 只在成本侧成立；
+    而单张延迟 10.57 ms 高于 ResNet-18 的 5.45 ms，说明成本优势不能外推到端侧延迟。HSM 的归因见 α 组（H2 不支持）。
+  next: |
+    （1）在 96×96/128×128 复测 HSM 消融，确认“分辨率越低 HSM 越有害”的边界；（2）补强增强（Mixup/CutMix/label smoothing）
+    三模型同配方重跑，检验 −4.60 pp 是否收敛；（3）best.pt 不入库，
+    逐样本预测需在持权重机器上跑 scripts/dump_eval_artifacts.py 后入库。
   notes: ''
 model:
   name: efficientvim_m1

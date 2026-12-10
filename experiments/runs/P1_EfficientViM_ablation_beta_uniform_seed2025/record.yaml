@@ -2,7 +2,12 @@ experiment:
   id: P1_EfficientViM_ablation_beta_uniform_seed2025
   question: 三 stage 统一 state_dim=9（β，去层级化）后 Top-1 变化多少？——检验层级状态设计相对统一状态的增益
   change: 'model.hsm_mode: hsm → uniform_state（state_dim 49/25/9 → 全 9，其余与主实验完全一致）'
-  status: planned
+  status: completed
+  judgment: |
+    不支持 H2 中“层级 state 设计是瓶颈”的表述：统一 state=9/9/9 后 50.21±0.35%，相对主实验 +0.34 pp；
+    配对差值 +0.73/+1.04/-0.74（符号翻转），落在种子噪声（±0.35）内，判定为无显著效应。参数量 5.76 M（低于完整版），仅可作阴性对照。
+  next: |
+    保留为阴性对照，不宣称有效应；若做 96 px 复测，β 须与 α、主实验同批同预算重跑，否则无法区分分辨率效应与预算效应。
   notes: β 消融，三种子 42/2024/2025
 model:
   name: efficientvim_m1

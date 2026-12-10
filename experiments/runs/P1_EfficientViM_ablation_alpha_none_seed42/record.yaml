@@ -2,7 +2,14 @@ experiment:
   id: P1_EfficientViM_ablation_alpha_none_seed42
   question: 去掉 HSM 混合器（α）后 EfficientViM-M1 在 CIFAR-100 的 Top-1 下降多少？——量化 HSM 序列混合对精度的贡献
   change: 'model.hsm_mode: hsm → none（其余与主实验完全一致）'
-  status: planned
+  status: completed
+  judgment: |
+    支持 H2 的反向结论（HSM 在 64×64 下为负增益）：去掉 HSM 后 53.17±0.14%，相对主实验 +3.30 pp；
+    配对差值 +3.44/+3.87/+2.60（三个种子全为正），两组分布不重叠，结论稳健。同时参数量 5.81→4.79 M、FLOPs 68.5→34.3 M、
+    单张延迟 10.57→6.77 ms，属三轴支配完整版（dominance），而非精度/成本权衡。
+  next: |
+    把该负结果限定在 64×64：stage2/3 空间仅 2×2/1×1，序列混合退化。下一步在 96×96 与 128×128 同预算复测 α，若增益随分辨率上升而消失/反转，
+    即可确认边界条件；机制解释仍属待验证假设，不得写成定论。
   notes: α 消融，三种子 42/2024/2025
 model:
   name: efficientvim_m1

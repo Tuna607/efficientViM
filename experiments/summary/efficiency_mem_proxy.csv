@@ -1,0 +1,6 @@
+display,key,device,img_size,batch_size,mem_proxy_MB,note
+ResNet-18,resnet18:-,cpu,64,1,1.5,进程 RSS 峰值增量（激活值口径，非显存绝对值）
+MobileNetV3-Small,mobilenetv3:-,cpu,64,1,0.1,进程 RSS 峰值增量（激活值口径，非显存绝对值）
+EfficientViM-M1 (hsm),efficientvim:hsm,cpu,64,1,0.8,进程 RSS 峰值增量（激活值口径，非显存绝对值）
+EfficientViM-M1 (α: no HSM),efficientvim:none,cpu,64,1,0.0,进程 RSS 峰值增量（激活值口径，非显存绝对值）
+EfficientViM-M1 (β: uniform state),efficientvim:uniform_state,cpu,64,1,0.7,进程 RSS 峰值增量（激活值口径，非显存绝对值）

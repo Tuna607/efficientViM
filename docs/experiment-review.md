@@ -3,7 +3,7 @@
 > 复核人：模块 B 后续负责人
 > 复核日期：2026-11-16
 > 复核对象：`experiments/runs/` 下 **15 组**实验产物（主实验 9 组 = 3 模型 × 3 种子；HSM 消融 6 组 = 2 变体 × 3 种子）
-> 复核工具：`scripts/review_runs.py`（293 条自动检查）、`scripts/summarize_results.py`（均值/标准差现算）、
+> 复核工具：`scripts/review_runs.py`（323 条自动检查）、`scripts/summarize_results.py`（均值/标准差现算）、
 > `scripts/check_efficiency.py`（参数量 / FLOPs / 延迟吞吐）、`scripts/make_figures.py`（图 1–6）
 > 结论一句话：**15 组产物齐全、指标自洽、消融为严格单变量；主结果与消融差值均可从原始 JSON 复算得到，
 > 与交接文档数字一致（唯一差异是 α 的标准差 0.14 vs 文档 0.12，舍入所致）。消融负结果成立且稳健。**
@@ -30,7 +30,7 @@
 | 消融单变量 | α/β 相对主实验的**非元数据差异集合恰为 `{model.hsm_mode}`** | 2 | 全 PASS |
 | 与交接文档比对 | 均值/标准差/逐种子/Δ 逐项复算 | 18 | 16 PASS / 2 WARN |
 
-**总计 293 条：282 PASS、9 INFO、2 WARN、0 FAIL。** 9 条 INFO 与 2 条 WARN 均不影响结论：
+**总计 323 条：312 PASS、9 INFO、2 WARN、0 FAIL。** 9 条 INFO 与 2 条 WARN 均不影响结论：
 
 - 9 条 INFO = 9 组 EfficientViM run 中存在**负 γ 通道**（最小 −0.15）。BN 仿射权重取负值合法，
   只是说明部分通道在"符号翻转 + 压尺度"；基线 γ 全为正。已在 §4.3 单独讨论，不构成异常。
@@ -64,25 +64,49 @@
 FLOPs 口径：`torch.utils.flop_counter`，64×64 单张前向，**2×MAC**（与 fvcore 一致，conv/matmul/bmm/sdpa 计入）。
 官方 `model.flops()` 硬编码 `cuda()`，MPS 机器不可用，故在 `src/` 外自实现（`scripts/check_efficiency.py`）。
 
+**延迟口径（2026-12-10 重测，替代旧的 `--warmup 20` 单进程数字）**：
+每个进程 `--warmup 50 --reps 50 --repeat 3`（指导书建议预热 50–100），顺序跑 **3 个独立进程**，
+用 `scripts/merge_latency_runs.py` 取各进程中位数的中位数。理由：Windows 桌面机的**进程间**漂移远大于
+进程内轮间漂移（实测 ResNet-18 batch-1 的进程级中位数曾在 5.43–9.49 ms 间变动，单轮标准差却只有 ±0.3 ms），
+单次测量换个时间跑就复现不出来。合并后 batch-1 的进程间极差为 0.13–0.49 ms（≤4.6%）。
+
 | 条件 | 参数量 (M) | FLOPs (M) | 每 epoch 训练 (s, MPS) | 总时长 (min, train+val) | batch-1 延迟 (ms, CPU) | 吞吐 (img/s, bs=64, CPU) |
 |---|---:|---:|---:|---:|---:|---:|
-| ResNet-18 | 11.23 | 296.2 | 27.8 | 72.6 | 7.71 | 283 |
-| EfficientViM-M1 | 5.81 | 68.5 | 32.1 | 55.7 | **12.05** | 716 |
-| MobileNetV3-Small | 1.62 | 11.2 | 19.7 | 51.3 | **7.35** | 2110 |
-| EfficientViM-M1 (α: no HSM) | 4.79 | 34.3 | 27.0 | 46.7 | 8.09 | 1349 |
-| EfficientViM-M1 (β: uniform) | 5.76 | 51.6 | 30.9 | 53.5 | 11.81 | 840 |
+| ResNet-18 | 11.23 | 296.2 | 27.8 | 72.6 | 5.45 | 444 |
+| EfficientViM-M1 | 5.81 | 68.5 | 32.1 | 55.7 | **10.57** | 1010 |
+| MobileNetV3-Small | 1.62 | 11.2 | 19.7 | 51.3 | **4.39** | 3129 |
+| EfficientViM-M1 (α: no HSM) | 4.79 | 34.3 | 27.0 | 46.7 | 6.77 | 1896 |
+| EfficientViM-M1 (β: uniform) | 5.76 | 51.6 | 30.9 | 53.5 | 10.10 | 1231 |
 
-> 延迟/吞吐为**本机 CPU（4 线程）**口径（`--warmup 20 --reps 50`，取中位数），只用于**同设备相对比较**；
-> 报告里引用时必须写明设备，且不得与论文 GPU 数字并列。MPS/CUDA 上的绝对值需在训练机器上复测。
+> 延迟/吞吐为**本机 CPU（4 线程）**口径，只用于**同设备相对比较**；报告引用时必须写明设备，
+> 且不得与论文 GPU 数字并列。MPS 侧另有同协议复测（`efficiency_latency_mps.csv`，预热 50 + 每次同步 + 取中位）。
+> 原始测量行、进程间极差见 `experiments/summary/efficiency_latency.csv`（列 `run_spread_ms`、`process_runs`）。
 
 三条可直接写进"结果分析"的观察：
 
 1. **FLOPs 排序 ≠ 实测延迟排序**：按 FLOPs 是 ResNet-18 ≫ EfficientViM ≫ MobileNetV3，但 batch-1 延迟上
-   EfficientViM（12.05ms）**比 ResNet-18（7.71ms）还慢**，MobileNetV3 最快（7.35ms）。
+   EfficientViM（10.57 ms）是 ResNet-18（5.45 ms）的 **1.94 倍**、MobileNetV3（4.39 ms）的 2.4 倍。
    这正是 H3 想验证的现象：状态空间模块的序列化算子（scan + 多次投影）在单图推理时摊销不开。
-2. **批量放大后排序变回来**：bs=64 时吞吐 EfficientViM（716）> ResNet-18（283），因为 matmul 型算子更吃并行度。
-   → "吞吐与单图延迟给出不同排序"在本次测量中成立。
-3. **α 变体在三轴（参数/FLOPs/延迟）上全面优于完整模型**：4.79M / 34.3 MFLOPs / 8.09ms vs 5.81M / 68.5 MFLOPs / 12.05ms。
+2. **批量放大后排序再变一次**：bs=64 吞吐为 MobileNetV3 3129 > α 1896 > β 1231 > EfficientViM 1010 > **ResNet-18 444** img/s。
+   注意 ResNet-18 从"延迟第二快"掉到"吞吐最慢"——它在 CPU 上的批量扩展性只有 2.4×（183→444），
+   而 MobileNetV3 达 13.7×（228→3129）。→ 四个口径给出**四种**排序，比"两两不一致"更强。
+3. **α 变体在三轴（参数/FLOPs/延迟）上全面优于完整模型**：4.79 M / 34.3 MFLOPs / 6.77 ms vs 5.81 M / 68.5 MFLOPs / 10.57 ms；
+   吞吐 1896 vs 1010 img/s。α 同时更准、更小、更快。
+
+### 3.1 显存峰值为什么是空的（以及 CPU 代理）
+
+`torch.mps` 没有 `max_memory_allocated` 之类的查询接口（平台硬限制，非代码遗漏），本机也没有 NVIDIA GPU，
+因此效率表**没有**显存峰值一列，这是"未测"而不是"测不出来所以不写"。
+
+作为**量级参考**，`check_efficiency.py --mem-proxy` 在 CPU 上记录进程 RSS 在推理期间的峰值增量
+（`experiments/summary/efficiency_mem_proxy.csv`）：batch=1、64×64 下 ResNet-18 1.5 MB、
+MobileNetV3-S 0.1 MB、EfficientViM-M1 0.8 MB、α 0.0 MB、β 0.7 MB。
+
+该口径的三点限制必须一起引用：（1）它测的是**激活值**，不含权重（权重已常驻，见参数量列）；
+（2）PyTorch CPU 分配器会复用内存块，批内峰值可能被低估；（3）分辨率约 0.1 MB，差值在 1 MB 量级时只能看量级。
+结论只能写"该量级下激活内存不是瓶颈，参数与算子临时区才是"，**不能**当显存绝对值写进报告。
+
+---
 
 ---
 
@@ -166,7 +190,7 @@ FLOPs 口径：`torch.utils.flop_counter`，64×64 单张前向，**2×MAC**（�
   与该模型的 Top-1 差（4.6pp）分布一致。
 - 与 α 消融呼应：完整版与 α 的"最差 10 类"重合 **7/10**（class id 3/4/35/44/50/55/72），
   说明 HSM 的损害同样不是集中在个别类别上，而是整体性退化。
-  逐类混淆矩阵与高置信错误样本仍需 `best.pt`（见 §8）。
+  逐类混淆矩阵与高置信错误样本已由 `best.pt` 重推理补齐（见 §8-1，超类结构见报告 §5.4）。
 
 ---
 
@@ -183,26 +207,29 @@ FLOPs 口径：`torch.utils.flop_counter`，64×64 单张前向，**2×MAC**（�
 
 配套表格：`experiments/summary/summary_tables.md`（主表/消融表/效率表的 Markdown 版，可直接贴报告），
 `runs_all.csv`（每 run 一行，15 行，含 `results_seeds_template.csv` 全部列）、`main_results.csv`、
-`ablation_results.csv`、`review_checks.csv`（293 条检查明细）、`efficiency_latency.csv`。
+`ablation_results.csv`、`review_checks.csv`（323 条检查明细）、`efficiency_latency.csv`。
 
 ---
 
 ## 8. 缺口与下一步（明确标注"未完成"的部分）
 
-1. **混淆矩阵 / 高置信错误样本**：`metrics_test.json` 只存了 `per_class_accuracy`，
-   `best.pt` 未入库（在队友本地）。需要拿到权重后在训练机上执行
-   `evaluate_model(..., keep_predictions=True)` 重跑一次测试集评估（只推理、几分钟），
-   再落 `confusion_matrix` 与 `error_cases`。**当前只能给逐类准确率，不能给混淆矩阵热图**——
-   报告图表章节不要先占位。
-2. **显存峰值**：`peak_mem_MB` 全表为空。MPS 无对应 API，需在 NVIDIA 机器上用
-   `torch.cuda.max_memory_allocated()` 补测，或改报"训练时长"作为资源指标。
-3. **延迟口径**：现表为 CPU 4 线程实测，用于三模型相对比较；若报告要写"端侧延迟"，
-   应在同一台 Mac（MPS，预热 50 次 + `torch.mps.synchronize()`）复测一次并替换。
-4. **复现记录的小瑕疵（不影响结果，建议补记）**：主实验 `record.yaml` 未显式写 `model.hsm_mode`（走 `build_model` 默认 `hsm`）、
+1. ~~混淆矩阵 / 高置信错误样本~~ → **已补齐**：15 组各含 `confusion_matrix.json`（100×100 计数 + 行归一化）
+   与 `error_cases.json`（全量误分类及置信度），由 `scripts/dump_eval_artifacts.py` 从本地 `best.pt` 重推理生成，
+   且逐 run 校验重算 top-1 与 `metrics_test.json` 逐位一致。**仍缺**的是测试集原图（未保存），
+   所以只能做超类/类对结构分析，无法逐图展示。
+2. ~~显存峰值~~ → **仍缺，已定性**：`torch.mps` 无 `max_memory_allocated`，本机无 NVIDIA 卡。
+   报告按"未测"表述；补了 CPU 进程 RSS 代理（`efficiency_mem_proxy.csv`，batch-1 下 0.1–1.5 MB），
+   只用于说明"激活不是瓶颈"，不能当显存绝对值。
+3. ~~延迟口径~~ → **已重测**：预热 50 次、进程内 3 轮、3 个独立进程取中位（§3）；
+   MPS 同协议复测已入库（`efficiency_latency_mps.csv`）。
+4. **逐样本预测**：`predictions.npz` 尚未生成（需 `best.pt`）。`.gitignore` 已白名单放行，
+   生成后 `review_runs.py` 会自动校验形状 `[10000,100]`、概率行和为 1、argmax 复算 top-1 等于记录值；
+   缺失时记 INFO 不记 FAIL，不影响交付判定。
+5. **复现记录的小瑕疵（不影响结果，已补记）**：主实验 `record.yaml` 未显式写 `model.hsm_mode`（走默认 `hsm`）、
    基线配置未显式写 `lr_schedule / warmup_lr / min_lr / optimizer.eps`（由 `train_experiment.py` 按
-   `base*1e-3 / base*0.05 / 1e-8` 推导；已从 `log.csv` 反查确认实际执行值符合配方：
-   基线 1e-6→1e-3→5e-5，EfficientViM 2e-6→2e-3→2e-5）。建议把派生值补进 yaml，**不改历史结果**。
-5. `experiments/templates/results_seeds_template.csv` 里的 `epochs=150` 是占位值，
+   `base*1e-3 / base*0.05 / 1e-8` 推导；已从 `log.csv` 反查确认：基线 1e-6→1e-3→5e-5，EfficientViM 2e-6→2e-3→2e-5）。
+   派生值已补进 5 份 yaml（commit `d8a0af9`），历史结果未改。
+6. **模板占位**：`experiments/templates/results_seeds_template.csv` 的 `epochs=150` 是占位值，
    实际轮数以 `runs_all.csv` 为准（EfficientViM 及其消融为 100）。
 
 ---
@@ -210,11 +237,15 @@ FLOPs 口径：`torch.utils.flop_counter`，64×64 单张前向，**2×MAC**（�
 ## 9. 一键复现（本报告全部数字与图）
 
 ```bash
-python scripts/review_runs.py          # 293 条复核检查 → experiments/summary/review_checks.csv
+python scripts/review_runs.py          # 复核检查 → experiments/summary/review_checks.csv
 python scripts/check_efficiency.py     # 参数量 + FLOPs → efficiency_params_flops.json
-python scripts/check_efficiency.py --latency --batches 1 16 64 --threads 4   # 延迟/吞吐（可选）
+# 延迟：预热 50、每进程 3 轮，跑 3 次后合并（跨进程漂移 > 轮间漂移）
+python scripts/check_efficiency.py --latency --batches 1 16 64 --warmup 50 --reps 50 --repeat 3 --threads 4
+python scripts/merge_latency_runs.py p1.csv p2.csv p3.csv      # → efficiency_latency.csv
+python scripts/check_efficiency.py --mem-proxy                 # → efficiency_mem_proxy.csv
 python scripts/summarize_results.py    # 主表/消融表/效率表 → summary/*.csv + summary_tables.md
-python scripts/make_figures.py         # 图 1–6 → experiments/figures/
+python scripts/make_figures.py         # 图 1–7 → experiments/figures/
+python scripts/fill_record_judgment.py # 15 组 record.yaml 的 judgment/next（幂等，已写则跳过）
 ```
 
 依赖：`torch` + `matplotlib`（画图）+ `pyyaml`；FLOPs 用 `torch.utils.flop_counter`，**不需要 fvcore**。

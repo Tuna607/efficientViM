@@ -2,7 +2,12 @@ experiment:
   id: P1_EfficientViM_baseline_mobilenetv3_seed42
   question: MobileNetV3-Small 在统一划分/统一增强/三种子下的 Top-1 与训练成本是多少？
   change: 无（基线）
-  status: planned
+  status: completed
+  judgment: |
+    不支持 H1：test Top-1 = 46.49±1.56%（三模型最低，较 ResNet-18 -7.98 pp）；种子间极差 2.83 pp（45.45～48.28），
+    为三者波动最大，单次结果会偏差约 3 pp。参数仅 1.62 M，容量是主要限制。
+  next: |
+    同上：若补强增强重跑须三模型同步；本组在报告中只作容量下界参照，不用于论证结构优劣。
   notes: ''
 model:
   name: mobilenet_v3_small

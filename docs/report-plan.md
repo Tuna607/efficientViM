@@ -84,7 +84,7 @@
 |---|---|
 | 三张论文表 Markdown 版 | `experiments/summary/summary_tables.md` |
 | 15 组逐 run 明细 | `experiments/summary/runs_all.csv` |
-| 复核结论（293 检查 0 FAIL、措辞建议、逐类分析） | `docs/experiment-review.md` |
+| 复核结论（323 检查 0 FAIL、措辞建议、逐类分析） | `docs/experiment-review.md` |
 | 混淆矩阵/高置信错误样本（15 组） | `experiments/runs/*/confusion_matrix.json`、`error_cases.json` |
 | MPS 延迟（同口径复测） | `experiments/summary/efficiency_latency_mps.csv` |
 | 设计决议与官方实现三大发现 | `docs/model-design.md`（§1.7/§2.1/§4.3/§6/§7） |

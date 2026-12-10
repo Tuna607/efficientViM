@@ -17,6 +17,9 @@ venv/
 *.ckpt
 *.safetensors
 *.npz
+# 白名单：逐样本预测必须入库（每组 0.3–0.6 MB，校准/分位分析唯一的原始数据源）
+# 其余 npz（含 >100 MB 的中间张量）仍被上面的规则忽略
+!experiments/runs/*/predictions.npz
 
 # 训练日志
 /runs/
