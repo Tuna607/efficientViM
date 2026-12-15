@@ -1,0 +1,25 @@
+[project]
+name = "efficientvim-reproduction"
+version = "1.0.0"
+description = "EfficientViM (CVPR 2025) 在 CIFAR-100@64px 上的课程级复现：统一协议三模型对比 + HSM 消融（α/β）"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+# 依赖与 requirements.txt 保持一致（版本决策记录以 requirements.txt 注释为准）
+dependencies = [
+    "torch==2.8.0",
+    "torchvision==0.23.0",
+    "numpy==1.25.0",
+    "timm==0.5.4",
+    "fvcore==0.1.5.post20221221",
+    "PyYAML==6.0.3",
+    "yacs==0.1.8",
+    "termcolor==3.3.0",
+    "tensorboard==2.21.0",
+    "matplotlib==3.11.2",
+    "pytest==9.2.0",
+    "psutil==7.2.2",
+]
+
+[project.urls]
+OfficialCode = "https://github.com/mlvlab/EfficientViM"

@@ -10,14 +10,16 @@ venv/
 .env
 
 # 数据与权重（体积大，不入库；锚定仓库根目录，避免误伤 official/*/data 与 src/data）
-/data/
+# /data/* 而非 /data/：以便白名单放行 data/README.md 获取说明
+/data/*
+!/data/README.md
 /checkpoints/
 *.pth
 *.pt
 *.ckpt
 *.safetensors
 *.npz
-# 白名单：逐样本预测必须入库（每组 0.3–0.6 MB，校准/分位分析唯一的原始数据源）
+# 白名单：逐样本预测必须入库（每组约 3.6 MB，校准/分位分析唯一的原始数据源）
 # 其余 npz（含 >100 MB 的中间张量）仍被上面的规则忽略
 !experiments/runs/*/predictions.npz
 

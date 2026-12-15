@@ -1,0 +1,32 @@
+# MIT License
+
+Copyright (c) 2026 EfficientViM 复现小组（深度学习课程期末项目）
+
+本仓库的自研代码（src/、configs/、scripts/、tests/、docs/、experiments/ 汇总脚本）
+以 MIT 许可发布。
+
+`official/` 目录内的代码来自 mlvlab/EfficientViM（commit 304340c，MIT License，
+版权所有归原作者 Sanghyeok Lee, Joonmyung Choi, Hyunwoo J. Kim 及其机构），
+按其原许可证随仓库分发，本仓库未修改其任何文件。
+
+EfficientViM 论文：Sanghyeok Lee, Joonmyung Choi, Hyunwoo J. Kim.
+"EfficientViM: Efficient Vision Mamba with Hidden State Mixer based State
+Space Duality." CVPR 2025, pp. 14923-14933.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

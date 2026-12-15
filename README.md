@@ -24,14 +24,21 @@ efficientViM-reproduction/
 │
 ├── scripts/               # 训练、测试、评估脚本
 │
-├── experiments/           # 实验记录和指标汇总
+├── experiments/           # 实验记录和指标汇总（runs/ 产物已入库，summary/ 现算表）
 │
-├── docs/                  # 论文笔记、架构说明
+├── data/                  # 数据目录不入库，仅含获取说明 README.md
+│
+├── docs/                  # 论文笔记、架构说明、过程记录（reports/）
+│
+├── paper/                 # 复现报告终版（深度学习报告v2.1.docx）与图源（figures/）
 │
 ├── tests/                 # 单元测试
 │
 ├── README.md
-├── requirements.txt
+├── requirements.txt       # 直接依赖（含版本决策注释）
+├── requirements.lock      # 实测环境全量锁定（含传递依赖，严格复现用）
+├── pyproject.toml
+├── LICENSE
 └── .gitignore
 ```
 
@@ -68,8 +75,9 @@ python scripts/train_experiment.py configs/efficientvim_m1.yaml --seed 42
 ## 快速开始
 
 ```bash
-# 安装依赖
+# 安装依赖（常规复现装直接依赖；严格复现同环境可装锁定文件）
 pip install -r requirements.txt
+# pip install -r requirements.lock   # 实测环境全量快照（macOS arm64/MPS 口径）
 
 # 单元测试（模型构建、前向传播形状、训练/续训/早停组件等）
 pytest tests/
@@ -204,3 +212,9 @@ python scripts/make_figures.py           # → experiments/figures/*.png
   （batch ≤ 4）+ 激进学习率下个别种子可失稳（官方模型已知现象，
   docs/model-design.md §6）；正式 batch=64 未复现，训练脚本遇非有限
   损失会立即中止并给出 BN γ 诊断。
+
+## 许可
+
+自研代码（`src/`、`scripts/`、`tests/` 等）以 MIT 许可发布，见 `LICENSE`；
+`official/` 为 [mlvlab/EfficientViM](https://github.com/mlvlab/EfficientViM)
+原代码（MIT License），按原样分发、未做修改。
