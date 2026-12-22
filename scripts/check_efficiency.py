@@ -132,6 +132,7 @@ def peak_rss_mb(model: nn.Module, img_size: int, batch_size: int,
     """
     try:
         import os
+
         import psutil
     except ImportError:
         return None

@@ -7,12 +7,12 @@
 - 输入分辨率未拍板前不要单独修改；本模块通过 img_size 参数支持任意方形输入。
 """
 from .cifar100 import (
-    CIFAR100DataModule,
     CIFAR100_MEAN,
     CIFAR100_STD,
     DEFAULT_IMG_SIZE,
     DEFAULT_SPLIT_SEED,
     DEFAULT_VAL_RATIO,
+    CIFAR100DataModule,
     build_transforms,
     get_class_names,
     get_or_create_split,

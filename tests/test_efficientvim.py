@@ -4,15 +4,13 @@
 约束核对（§5 总验收）：git diff official/ 为空；requirements.txt 未变。
 """
 
+import pytest
 import torch
 import torch.nn.functional as F
-import pytest
-
-from src.models import build_model
-from src.models.efficientvim import EfficientViM_M1
 
 # 官方模型包：conftest.py 已注入 official/classification 到 sys.path 并设 timm.layers 别名垫片
 import models as official_models  # noqa: E402  (official/classification/models)
+from src.models import build_model
 
 MPS_AVAILABLE = torch.backends.mps.is_available()
 SEED = 42

@@ -9,10 +9,10 @@
 
 import math
 
+import pytest
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
-import pytest
 
 from src.engine import train_one_epoch, validate_one_epoch
 from src.models import build_model

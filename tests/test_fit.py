@@ -13,12 +13,12 @@
 
 import math
 
+import pytest
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
-import pytest
 
-from src.engine import fit, train_one_epoch, validate_one_epoch
+from src.engine import fit
 from src.models import build_model
 
 MPS_AVAILABLE = torch.backends.mps.is_available()

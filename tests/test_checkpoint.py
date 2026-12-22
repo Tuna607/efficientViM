@@ -11,11 +11,11 @@ epoch 的权重"与"第一次验证完成即创建文件"。
 随机 TensorDataset 数据，不下载 CIFAR-100，不依赖队友模块。
 """
 
+import pytest
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
-import pytest
 
 from src.engine import fit
 from src.models import build_model

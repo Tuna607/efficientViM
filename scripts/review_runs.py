@@ -31,7 +31,7 @@ import math
 import sys
 from pathlib import Path
 from statistics import mean, stdev
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 import yaml
 

@@ -22,9 +22,7 @@ import math
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-
-from timm.models.layers import trunc_normal_, SqueezeExcite
+from timm.models.layers import SqueezeExcite, trunc_normal_
 
 __all__ = [
     "HSMSSD",

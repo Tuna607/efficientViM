@@ -39,10 +39,10 @@ def step(name, critical=True):
 # ---------------------------------------------------------------- 步骤 1/2
 @step("1. 版本检查")
 def check_versions():
-    import torch
-    import torchvision
     import numpy
     import timm
+    import torch
+    import torchvision
 
     print(f"    python   : {sys.version.split()[0]}  ({sys.executable})")
     print(f"    torch    : {torch.__version__}")
@@ -158,8 +158,8 @@ def check_cpu():
 
 @step("7. MPS 前向 + 反向 (2,3,64,64)")
 def check_mps_forward():
-    from timm.models import create_model
     import torch
+    from timm.models import create_model
     # 先单独探测风险算子,便于失败时定位
     try:
         t = torch.randn(2, 32, 16, device="mps")
@@ -180,6 +180,7 @@ def check_flops():
     """复刻官方 EfficientViM.flops() 逻辑但在 CPU 上执行(官方方法内部
     硬编码 model.cuda(), 在本机不可用; 统计结果与设备无关)."""
     import copy
+
     import torch
     from fvcore.nn import flop_count
     from timm.models import create_model
@@ -205,24 +206,24 @@ def check_timm_components():
     from timm.data import Mixup, create_transform
     from timm.loss import LabelSmoothingCrossEntropy, SoftTargetCrossEntropy
     from timm.scheduler.cosine_lr import CosineLRScheduler
-    from timm.utils import ModelEma, accuracy, AverageMeter
+    from timm.utils import AverageMeter, ModelEma, accuracy
 
-    # 数据增强与变换
-    tf = create_transform(input_size=64, is_training=True)
+    # 数据增强与变换（构建成功即通过，返回值无需使用）
+    create_transform(input_size=64, is_training=True)
     mixup = Mixup(mixup_alpha=0.8, cutmix_alpha=1.0, label_smoothing=0.1, num_classes=100)
     x = torch.rand(4, 3, 64, 64)
     y = torch.randint(0, 100, (4,))
     xs, ys = mixup(x, y)
     assert ys.shape == (4, 100)
     # 损失：LabelSmoothingCrossEntropy 接收整数标签；SoftTargetCrossEntropy 接收 Mixup 软标签
-    crit = LabelSmoothingCrossEntropy(smoothing=0.1)(torch.randn(4, 100), y)
-    crit2 = SoftTargetCrossEntropy()(torch.randn(4, 100), ys)
+    LabelSmoothingCrossEntropy(smoothing=0.1)(torch.randn(4, 100), y)
+    SoftTargetCrossEntropy()(torch.randn(4, 100), ys)
     # EMA
     model = torch.nn.Linear(8, 100)
-    ema = ModelEma(model, decay=0.9995, device="", resume="")
+    ModelEma(model, decay=0.9995, device="", resume="")
     # 调度器
     opt = torch.optim.AdamW(model.parameters(), lr=2e-3)
-    sched = CosineLRScheduler(opt, t_initial=100, lr_min=2e-5, warmup_lr_init=2e-6, warmup_t=10)
+    CosineLRScheduler(opt, t_initial=100, lr_min=2e-5, warmup_lr_init=2e-6, warmup_t=10)
     # 精度与统计
     out = torch.randn(4, 100)
     tgt = torch.randint(0, 100, (4,))
@@ -230,7 +231,7 @@ def check_timm_components():
     m = AverageMeter()
     m.update(0.5, 4)
     assert ys.dtype == torch.float32
-    return f"transform/Mixup/2×loss/EMA/cosine调度/accuracy/AverageMeter 全部构建并运行成功"
+    return "transform/Mixup/2×loss/EMA/cosine调度/accuracy/AverageMeter 全部构建并运行成功"
 
 
 # ---------------------------------------------------------------- 步骤 10

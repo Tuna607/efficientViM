@@ -23,3 +23,17 @@ dependencies = [
 
 [project.urls]
 OfficialCode = "https://github.com/mlvlab/EfficientViM"
+
+# 规则集：pycodestyle 错误级 + pyflakes + import 排序。
+# official/ 为 mlvlab/EfficientViM 原样分发代码（MIT，按承诺不做任何修改），排除在 lint 之外；
+# scripts/ 通过 sys.path 注入后再 import src/，E402 属预期模式，按目录豁免。
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["official"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["E402"]

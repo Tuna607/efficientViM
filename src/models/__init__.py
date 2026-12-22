@@ -11,12 +11,12 @@
 from .efficientvim import (
     HSMSSD,
     EfficientViM,
-    EfficientViMBlock,
-    EfficientViMStage,
     EfficientViM_M1,
     EfficientViM_M2,
     EfficientViM_M3,
     EfficientViM_M4,
+    EfficientViMBlock,
+    EfficientViMStage,
 )
 from .model_factory import build_model
 

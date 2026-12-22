@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -37,8 +38,11 @@ sys.path.insert(0, str(PROJECT_ROOT))            # 让 `import src.*` 生效（�
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))  # 复用 summarize_results 的读取逻辑
 
 from summarize_results import (  # noqa: E402
-    DEFAULT_OUT_DIR, DEFAULT_RUNS_DIR, aggregate, build_group_table,
-    find_main_efficientvim, load_runs, attach_flops,
+    DEFAULT_OUT_DIR,
+    DEFAULT_RUNS_DIR,
+    build_group_table,
+    find_main_efficientvim,
+    load_runs,
 )
 
 FIG_DIR = PROJECT_ROOT / "experiments" / "figures"
@@ -206,7 +210,7 @@ def fig_ablation(runs: List[dict], dpi: int) -> None:
     xs = np.arange(len(order))
     means = [r["top1_mean"] * 100 for r in order]
     stds = [r["top1_std"] * 100 for r in order]
-    bars = ax.bar(xs, means, yerr=stds, capsize=5, width=0.55,
+    ax.bar(xs, means, yerr=stds, capsize=5, width=0.55,
                   color=[COLORS.get(r["display"], "#888") for r in order],
                   edgecolor="white", lw=1.2, error_kw={"lw": 1.2})
     rng = np.random.default_rng(0)
@@ -322,12 +326,12 @@ def fig_efficiency(runs: List[dict], flops: Dict[str, dict], dpi: int) -> None:
 
     def bar_panel(ax, labels, vals, title, fmt="{:.2f}", ylabel=""):
         ax.bar(np.arange(len(vals)), vals, width=0.55,
-               color=[COLORS.get(l, "#888") for l in labels], edgecolor="white", lw=1.2)
+               color=[COLORS.get(lab, "#888") for lab in labels], edgecolor="white", lw=1.2)
         for i, v in enumerate(vals):
             ax.annotate(fmt.format(v), (i, v), textcoords="offset points", xytext=(0, 3),
                         ha="center", fontsize=8.5)
         ax.set_xticks(np.arange(len(vals)))
-        ax.set_xticklabels([_short(l) for l in labels], rotation=18, fontsize=8)
+        ax.set_xticklabels([_short(lab) for lab in labels], rotation=18, fontsize=8)
         ax.set_ylabel(ylabel)
         ax.set_title(title, fontsize=10)
 

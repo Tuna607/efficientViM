@@ -11,10 +11,8 @@
 官方规模 50000/10000 保持校验有效）；真实数据管道由 scripts/verify_data_pipeline.py
 单独验证（下载 160MB，手动触发）。
 """
-import json
 import os
 import shutil
-import time
 import uuid
 from pathlib import Path
 

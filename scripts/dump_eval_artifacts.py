@@ -34,9 +34,9 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.data import CIFAR100DataModule          # noqa: E402
-from src.evaluation import evaluate_model        # noqa: E402
-from src.models import build_model               # noqa: E402
+from src.data import CIFAR100DataModule  # noqa: E402
+from src.evaluation import evaluate_model  # noqa: E402
+from src.models import build_model  # noqa: E402
 
 RUNS_DIR = PROJECT_ROOT / "experiments" / "runs"
 
