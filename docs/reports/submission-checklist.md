@@ -18,7 +18,7 @@
 
 ## 2. 实验产物（15 组，全部可追溯）
 
-每组 `experiments/runs/<实验ID>/` 下 6 个文件 × 15 组：
+每组 `experiments/runs/<实验ID>/` 下 7 个文件 × 15 组：
 
 | 文件 | 作用 | 数量 |
 |---|---|---|
@@ -28,7 +28,7 @@
 | `bn_gamma_stats.json` | 38 层 BN γ 的 mean/std/min/max | 15 |
 | `confusion_matrix.json` | 100×100 混淆计数 + 行归一化 | 15 |
 | `error_cases.json` | 全部误分类样本（索引/真实/预测/置信度） | 15 |
-| `predictions.npz` | 全量 softmax 概率 `[10000,100]` + targets | ⬜ 见 §6-1 |
+| `predictions.npz` | 全量 softmax 概率 `[10000,100]` + targets | ✅ 15 组已入库（约 3.6 MB/组） |
 | `best.pt` / `last.pt` | 权重（约 20 MB/组） | ⬜ 本地保存，未入库 |
 
 ## 3. 汇总与分析（全部脚本现算，禁止手抄）
@@ -37,7 +37,7 @@
 |---|---|---|
 | 3.1 | 主表 / 消融表 / 效率表 + Markdown 版 | `experiments/summary/summary_tables.md`、`main_results.csv`、`ablation_results.csv` |
 | 3.2 | 逐 run 明细（含复核扩展列） | `experiments/summary/runs_all.csv` |
-| 3.3 | 复核结果（312 PASS / 2 WARN / 0 FAIL） | `experiments/summary/review_checks.csv` |
+| 3.3 | 复核结果（323 条：312 PASS / 9 INFO / 2 WARN / 0 FAIL） | `experiments/summary/review_checks.csv` |
 | 3.4 | 延迟表（3 进程 × 3 轮取中位，含进程间极差） | `efficiency_latency.csv`（CPU）、`efficiency_latency_mps.csv`（MPS） |
 | 3.5 | 参数量 / FLOPs（2×MAC 口径） | `efficiency_params_flops.json` |
 | 3.6 | CPU 内存代理 | `efficiency_mem_proxy.csv` |
@@ -47,7 +47,7 @@
 
 | # | 内容 | 路径 |
 |---|---|---|
-| 4.1 | 复核报告（293+ 项检查的明细与结论） | `docs/experiment-review.md` |
+| 4.1 | 复核报告（323 项检查的明细与结论） | `docs/experiment-review.md` |
 | 4.2 | 设计决议（64×64 计时依据、HSM 结构与 state 设计） | `docs/model-design.md` |
 | 4.3 | 环境与依赖审计（timm 0.5.4、torch 2.8.0 的取舍） | `docs/environment.md`、`docs/dependency-audit.md` |
 | 4.4 | 数据与指标基线验证记录 | `docs/data-metrics-baseline.md` |
@@ -58,8 +58,8 @@
 
 | # | 内容 | 路径 | 状态 |
 |---|---|---|---|
-| 5.1 | 报告终稿（7 章 + 附录 A/B/C，11 表 7 图） | `paper/深度学习报告v2.1.docx`（= 桌面同文件；v2.0 为修订前母本） | ✅ |
-| 5.2 | 报告源文本（便于 diff 与协作） | `paper/report_full.md` | ✅ |
+| 5.1 | 报告终稿（7 章 + 附录 A/B/C，11 表 9 图；2026-12-23 修订：224px token 数、过拟合预算口径、复核 323 项、分层划分表述等） | `paper/深度学习报告v2.4.docx`（v2.3 为修订前稿，v2.1 为更早版本） | ✅ |
+| 5.2 | 报告源文本 | 已于 2026-12-15 清理过时版本时删除，以 `paper/深度学习报告v2.4.docx` 为准 | — |
 | 5.3 | 结构图源文件（可改可重生成） | `paper/figures/fig1_overview.puml`、`fig2_hsmssd.puml` | ✅ |
 | 5.4 | 答辩 PPT | — | ⬜ 见 §6-4 |
 
@@ -67,7 +67,7 @@
 
 | # | 缺口 | 原因 | 补齐方式 |
 |---|---|---|---|
-| 6-1 | `predictions.npz` 未入库 | 需 `best.pt` 推理；权重不入库，且旧 `.gitignore` 把 `*.npz` 全忽略了 | 已白名单放行 `experiments/runs/*/predictions.npz`；在持权重机器上跑 `scripts/dump_eval_artifacts.py` 后 `git add` 即可（脚本会校验复算 top-1） |
+| 6-1 | ~~`predictions.npz` 未入库~~ **已补齐（2026-12-10）** | 需 `best.pt` 推理；权重不入库，且旧 `.gitignore` 把 `*.npz` 全忽略了 | 已白名单放行 `experiments/runs/*/predictions.npz`；15 组 `predictions.npz` 已入库（约 3.6 MB/组），`dump_eval_artifacts.py` 逐 run 校验复算 top-1 与 `metrics_test.json` 一致 |
 | 6-2 | 显存峰值为空 | `torch.mps` 无 `max_memory_allocated`；无 NVIDIA 机器 | 报告按"未测"表述；已给 CPU RSS 代理（`--mem-proxy`），仅相对可比 |
 | 6-3 | 端侧（手机/NPU）延迟未测 | 无设备 | 结论限定为"CPU 4 线程 / MPS，64×64，batch=1" |
 | 6-4 | 答辩 PPT | 时间 | 按报告 §5 图表组织，16 页以内 |

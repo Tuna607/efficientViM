@@ -30,7 +30,7 @@ efficientViM-reproduction/
 │
 ├── docs/                  # 论文笔记、架构说明、过程记录（reports/）
 │
-├── paper/                 # 复现报告终版（深度学习报告v2.1.docx）与图源（figures/）
+├── paper/                 # 复现报告终版（深度学习报告v2.4.docx）与图源（figures/）
 │
 ├── tests/                 # 单元测试
 │
@@ -178,7 +178,7 @@ python scripts/merge_latency_runs.py <p1.csv> <p2.csv> <p3.csv>   # → experime
 python scripts/check_efficiency.py --mem-proxy                     # → experiments/summary/efficiency_mem_proxy.csv
 # 4) 汇总表：主表 / 消融表 / 效率表（均值 ± 样本标准差，全部现算，禁止手抄）
 python scripts/summarize_results.py      # → experiments/summary/{main,ablation}_results.csv, runs_all.csv, summary_tables.md
-# 5) 图 1–6：训练曲线、准确率-参数量散点、消融、逐类准确率、效率、过拟合诊断
+# 5) 图 1–7：训练曲线、准确率-参数量散点、消融、逐类准确率、效率、过拟合诊断、混淆结构
 python scripts/make_figures.py           # → experiments/figures/*.png
 ```
 
@@ -210,7 +210,7 @@ python scripts/make_figures.py           # → experiments/figures/*.png
   （`--repeat 3` + `merge_latency_runs.py`），单次测量不可直接写进报告。
 - **小批量预热失稳**：LayerScale 预热期 BN γ 梯度噪声大，小批量
   （batch ≤ 4）+ 激进学习率下个别种子可失稳（官方模型已知现象，
-  docs/model-design.md §6）；正式 batch=64 未复现，训练脚本遇非有限
+  docs/model-design.md §6）；正式 batch=128 未复现，训练脚本遇非有限
   损失会立即中止并给出 BN γ 诊断。
 
 ## 许可

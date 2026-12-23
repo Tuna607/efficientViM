@@ -4,7 +4,7 @@
 > 复核日期：2026-11-16
 > 复核对象：`experiments/runs/` 下 **15 组**实验产物（主实验 9 组 = 3 模型 × 3 种子；HSM 消融 6 组 = 2 变体 × 3 种子）
 > 复核工具：`scripts/review_runs.py`（323 条自动检查）、`scripts/summarize_results.py`（均值/标准差现算）、
-> `scripts/check_efficiency.py`（参数量 / FLOPs / 延迟吞吐）、`scripts/make_figures.py`（图 1–6）
+> `scripts/check_efficiency.py`（参数量 / FLOPs / 延迟吞吐）、`scripts/make_figures.py`（图 1–7）
 > 结论一句话：**15 组产物齐全、指标自洽、消融为严格单变量；主结果与消融差值均可从原始 JSON 复算得到，
 > 与交接文档数字一致（唯一差异是 α 的标准差 0.14 vs 文档 0.12，舍入所致）。消融负结果成立且稳健。**
 
@@ -204,6 +204,7 @@ MobileNetV3-S 0.1 MB、EfficientViM-M1 0.8 MB、α 0.0 MB、β 0.7 MB。
 | `fig4_per_class.png` | 100 类逐类准确率（按 EfficientViM 排序）+ 最差 15 类三模型对比 | 误差分析 |
 | `fig5_efficiency.png` | 参数量 / FLOPs / batch-1 延迟 / bs=64 吞吐 四联图 | 效率、H3 |
 | `fig6_overfitting.png` | final train top-1 vs test top-1（记忆化证据） | 局限性 |
+| `fig7_confusion_analysis.png` | 20 超类聚合混淆矩阵与 Top-12 类级混淆对（完整版 vs α） | 误差分析、5.4 |
 
 配套表格：`experiments/summary/summary_tables.md`（主表/消融表/效率表的 Markdown 版，可直接贴报告），
 `runs_all.csv`（每 run 一行，15 行，含 `results_seeds_template.csv` 全部列）、`main_results.csv`、
@@ -222,9 +223,9 @@ MobileNetV3-S 0.1 MB、EfficientViM-M1 0.8 MB、α 0.0 MB、β 0.7 MB。
    只用于说明"激活不是瓶颈"，不能当显存绝对值。
 3. ~~延迟口径~~ → **已重测**：预热 50 次、进程内 3 轮、3 个独立进程取中位（§3）；
    MPS 同协议复测已入库（`efficiency_latency_mps.csv`）。
-4. **逐样本预测**：`predictions.npz` 尚未生成（需 `best.pt`）。`.gitignore` 已白名单放行，
-   生成后 `review_runs.py` 会自动校验形状 `[10000,100]`、概率行和为 1、argmax 复算 top-1 等于记录值；
-   缺失时记 INFO 不记 FAIL，不影响交付判定。
+4. ~~逐样本预测~~ → **已补齐（2026-12-10）**：15 组 `predictions.npz`（约 3.6 MB/组）已由 `scripts/dump_eval_artifacts.py`
+   从本地 `best.pt` 重推理生成并入库；`review_runs.py` 已校验形状 `[10000,100]`、概率行和为 1、argmax 复算 top-1
+   与 `metrics_test.json` 逐位一致。
 5. **复现记录的小瑕疵（不影响结果，已补记）**：主实验 `record.yaml` 未显式写 `model.hsm_mode`（走默认 `hsm`）、
    基线配置未显式写 `lr_schedule / warmup_lr / min_lr / optimizer.eps`（由 `train_experiment.py` 按
    `base*1e-3 / base*0.05 / 1e-8` 推导；已从 `log.csv` 反查确认：基线 1e-6→1e-3→5e-5，EfficientViM 2e-6→2e-3→2e-5）。
